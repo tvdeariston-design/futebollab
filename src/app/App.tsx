@@ -1,24 +1,30 @@
-import { useEffect, useState } from 'react';
-import { navigateTo, readRouteFromHash, routes, type RoutePath } from './routes';
+import { useCallback, useEffect, useState } from 'react';
+import { DashboardPage } from '../ui/pages/DashboardPage';
+import { RealAnalysisPage } from '../ui/pages/RealAnalysisPage';
+import { SlipPage } from '../ui/pages/SlipPage';
+import { SettingsPage } from '../ui/pages/SettingsPage';
+import { ErrorBoundary } from './ErrorBoundary';
 import { useAppData } from './useAppData';
 import { useRealData } from './useRealData';
+import { useSlip } from './useSlip';
+import { readRouteFromHash, navigateTo, routes, type RoutePath } from './routes';
 
 export function App() {
   const controller = useAppData();
   const [route, setRoute] = useState<RoutePath>(readRouteFromHash);
+
   const realEnabled = route === '/analise' || route === '/boletim';
   const real = useRealData('eng.1', realEnabled);
+  const slip = useSlip(realEnabled ? real.data : null);
 
-  const refresh = useCallback(async () => {
-    setData(await readAll());
-    setRoute(readRouteFromHash());
-  }, []);
-
-  const go = (path: RoutePath) => {
-    navigateTo(path);
-    setRoute(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const go = useCallback(
+    (path: RoutePath) => {
+      navigateTo(path);
+      setRoute(path);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [navigateTo, setRoute],
+  );
 
   useEffect(() => {
     const onHashChange = () => setRoute(readRouteFromHash());
@@ -39,7 +45,7 @@ export function App() {
         <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line/80 bg-panel/70 px-4 py-6 lg:flex">
           <button type="button" onClick={() => go('/')} className="mb-8 flex items-center gap-3 text-left">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-neon/40 bg-neon/10 text-neon">
-              <div className="h-10 w-10 rounded-xl bg-neon/30 flex items-center justify-center text-neon text-xs font-bold">FL</span>
+              <div className="h-10 w-10 rounded-xl bg-neon/30 flex items-center justify-center text-neon text-xs font-bold">FL</div>
             </span>
             <span>
               <span className="block text-lg font-black tracking-tight text-white">FutebolLab</span>
@@ -57,9 +63,7 @@ export function App() {
                   onClick={() => go(item.path)}
                   aria-current={active ? 'page' : undefined}
                   className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
-                    active
-                      ? 'bg-neon/12 text-neon border border-neon/30'
-                      : 'text-muted hover:bg-panel-2 hover:text-white border border-transparent'
+                    active ? 'bg-neon/12 text-neon border border-neon/30' : 'text-muted hover:bg-panel-2 hover:text-white border border-transparent'}
                   }`}
                 >
                   {item.label}
@@ -79,8 +83,8 @@ export function App() {
         <div className="min-w-0 flex-1">
           <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line/80 bg-ink/85 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
             <button type="button" onClick={() => go('/')} className="flex items-center gap-2.5 lg:hidden">
-              <span className="flex h-9 w-10 items-center justify-center rounded-xl border border-neon/40 bg-neon/10 text-neon">
-                <div className="h-9 w-10 rounded-xl bg-neon/30 flex items-center justify-center text-neon text-xs font-bold">FL</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-neon/40 bg-neon/10 text-neon">
+                <div className="h-9 w-9 rounded-xl bg-neon/30 flex items-center justify-center text-neon text-xs font-bold">FL</div>
               </span>
               <span className="text-base font-black text-white">FutebolLab</span>
             </button>
@@ -159,7 +163,7 @@ export function App() {
               ) : (
                 <>
                   {route === '/' && (
-                    <DashboardPage data={controller.data} navigate={go} />
+                    <DashboardPage data={controller.data} navigate={go} onOpenMatch={() => {}} />
                   )}
                   {route === '/analise' && (
                     <RealAnalysisPage
@@ -171,7 +175,9 @@ export function App() {
                   )}
                   {route === '/boletim' && <SlipPage slip={slip} goToAnalysis={() => go('/analise')} />}
                   {route === '/historico' && <HistoricalPage controller={controller} />}
-                  {route === '/desempenho' && <PerformancePage controller={controller} />}
+                  {route === '/desempenho' && (
+                    <DashboardPage data={controller.data} navigate={go} onOpenMatch={() => {}} />
+                  )}
                   {route === '/definicoes' && <SettingsPage controller={controller} />}
                 </>
               )}
@@ -183,4 +189,46 @@ export function App() {
   );
 }
 
-export default App;
+function HistoricalPage({ controller }: { controller: ReturnType<typeof useAppData> }) {
+  const { data } = controller;
+  const matches = data.matches.length > 0 ? data.matches : [];
+
+  return (
+    <div className="p-8 bg-panel/50 min-h-screen">
+      <h2 className="text-2xl font-bold text-neon mb-6">Histórico de Jogos</h2>
+      {matches.length === 0 && (
+        <p className="text-muted">Nenhum jogo no histórico.</p>
+      )}
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse border-border/50">
+          <thead>
+            <tr className="border-b border-neon/20 text-neutral-300 text-sm">
+              <th className="py-3 text-left">Jogo</th>
+              <th className="py-3 text-left">Casa</th>
+              <th className="py-3 text-left">Fora</th>
+              <th className="py-3 text-left">Resultado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {matches.map((match) => {
+              const home = ((match as any) || {}).homeTeam || 'Equipa desconhecida';
+              const away = ((match as any) || {}).awayTeam || 'Equipa desconhecida';
+              const result =
+                match.homeScore !== undefined && match.awayScore !== undefined
+                  ? `${match.homeScore}-${match.awayScore}`
+                  : '—';
+              return (
+                <tr key={match.id} className="border-b border-border/30 hover:bg-panel/20">
+                  <td className="py-3 font-medium">{match.id}</td>
+                  <td className="py-3">{home}</td>
+                  <td className="py-3">{away}</td>
+                  <td className="py-3">{result}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
