@@ -1,0 +1,14 @@
+{
+  "name": "FutebolLab",
+  "short_name": "FutebolLab",
+  "description": "Simulador de futebol completo e offline-first",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070b0a",
+  "theme_color": "#070b0a",
+  "lang": "pt-PT",
+  "icons": [
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
