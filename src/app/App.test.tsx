@@ -32,7 +32,7 @@ describe('FutebolLab — testes funcionais da interface', () => {
     expect(await screen.findByText('Histórico de Jogos')).toBeInTheDocument();
 
     fireEvent.click((await screen.findAllByRole('button', { name: 'Desempenho' }))[0]!);
-    expect(await screen.findByText('O teu laboratório')).toBeInTheDocument();
+    expect(await screen.findByText('DESEMPENHO ESTATÍSTICO')).toBeInTheDocument();
 
     fireEvent.click((await screen.findAllByRole('button', { name: 'Definições' }))[0]!);
     expect(screen.getByRole('heading', { name: 'Definições' })).toBeInTheDocument();

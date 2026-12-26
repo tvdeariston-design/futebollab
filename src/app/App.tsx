@@ -3,6 +3,8 @@ import { DashboardPage } from '../ui/pages/DashboardPage';
 import { RealAnalysisPage } from '../ui/pages/RealAnalysisPage';
 import { SlipPage } from '../ui/pages/SlipPage';
 import { SettingsPage } from '../ui/pages/SettingsPage';
+import { PerformancePage } from '../ui/pages/PerformancePage';
+import { TVPage } from '../ui/pages/TVPage';
 import { ErrorBoundary } from './ErrorBoundary';
 import { useAppData } from './useAppData';
 import { useRealData } from './useRealData';
@@ -175,9 +177,8 @@ export function App() {
                   )}
                   {route === '/boletim' && <SlipPage slip={slip} goToAnalysis={() => go('/analise')} />}
                   {route === '/historico' && <HistoricalPage controller={controller} />}
-                  {route === '/desempenho' && (
-                    <DashboardPage data={controller.data} navigate={go} onOpenMatch={() => {}} />
-                  )}
+                  {route === '/desempenho' && <PerformancePage />}
+                  {route === '/tv' && <TVPage />}
                   {route === '/definicoes' && <SettingsPage controller={controller} />}
                 </>
               )}
