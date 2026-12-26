@@ -1,12 +1,10 @@
 export type RoutePath =
   | '/'
-  | '/equipas'
-  | '/simulador'
-  | '/competicoes'
-  | '/resultados'
-  | '/definicoes'
   | '/analise'
-  | '/boletim';
+  | '/boletim'
+  | '/historico'
+  | '/desempenho'
+  | '/definicoes';
 
 export interface RouteDefinition {
   path: RoutePath;
@@ -16,17 +14,12 @@ export interface RouteDefinition {
 
 export const routes: readonly RouteDefinition[] = [
   { path: '/', label: 'Início', shortLabel: 'Início' },
-  { path: '/equipas', label: 'Equipas', shortLabel: 'Equipas' },
-  { path: '/simulador', label: 'Simulador', shortLabel: 'Simular' },
-  { path: '/competicoes', label: 'Competições', shortLabel: 'Ligas' },
-  { path: '/resultados', label: 'Resultados', shortLabel: 'Jogos' },
-  { path: '/definicoes', label: 'Definições', shortLabel: 'Defin.' },
-  { path: '/analise', label: 'Análise Real', shortLabel: 'Análise' },
-  { path: '/boletim', label: 'Boletim Virtual', shortLabel: 'Boletim' },
-] as const;
-
-export const classicRoutes = routes.slice(0, 6);
-export const realDataRoutes = routes.slice(6);
+  { path: '/analise', label: 'Análise', shortLabel: 'Probabilidades' },
+  { path: '/boletim', label: 'Boletim Virtual', shortLabel: 'Previsões' },
+  { path: '/historico', label: 'Histórico', shortLabel: 'Histórico' },
+  { path: '/desempenho', label: 'Desempenho', shortLabel: 'Estatísticas' },
+  { path: '/definicoes', label: 'Definições', shortLabel: 'Definições' },
+];
 
 export function readRouteFromHash(): RoutePath {
   const raw = window.location.hash.replace(/^#/, '') || '/';
