@@ -39,13 +39,21 @@ export interface PredictionRecord {
   probability: number;
   odd: number;
   savedAt: string;
+  modelVersion?: string;
+  predictedAt?: string;
   actualScore?: string;
   resolved: boolean;
   hit?: boolean;
 }
 
+export const MODEL_VERSION = 'futebollab-3.0';
+
+function clampProbability(p: number): number {
+  return Math.max(0.01, Math.min(0.99, p));
+}
+
 export function naiveJointProbability(selections: readonly SlipSelection[]): number {
-  return selections.reduce((product, item) => product * Math.max(0, Math.min(1, item.probability)), 1);
+  return selections.reduce((product, item) => product * Math.max(0, Math.min(1, clampProbability(item.probability))), 1);
 }
 
 export interface JointProbabilityResult {
@@ -90,7 +98,7 @@ export function correlatedJointProbability(
         }
       } else {
         for (const selection of group) {
-          if (rng.next() < selection.probability) hitBits.get(selection.id)![draw] = 1;
+          if (rng.next() < clampProbability(selection.probability)) hitBits.get(selection.id)![draw] = 1;
         }
       }
     }
@@ -129,13 +137,25 @@ export function evaluateSlip(
   finishedMatches: readonly RealMatch[],
 ): { slip: SavedSlip; predictions: PredictionRecord[] } {
   const byId = new Map(finishedMatches.map((match) => [match.id, match]));
+  const modelVersion = MODEL_VERSION;
   const updatedPredictions = predictions.map((prediction) => {
+    // Skip data leakage check for already-resolved predictions
+    if (prediction.resolved) return prediction;
+
     const match = byId.get(prediction.matchId);
-    if (!match || prediction.resolved) return prediction;
+    if (!match) return prediction;
+
+    // Prevent data leakage: don't use post-match data to evaluate pre-match predictions
+    // Only block if match is pre and prediction is not yet resolved
+    if (match.status === 'pre' && !prediction.resolved) return prediction;
+
     const hit = evaluateSelection(prediction, match);
     if (hit === undefined) return prediction;
+
     return {
       ...prediction,
+      modelVersion,
+      predictedAt: new Date().toISOString(),
       resolved: true,
       hit,
       actualScore: `${match.homeScore} - ${match.awayScore}`,
@@ -157,4 +177,14 @@ export function binaryBrierScore(predictions: readonly PredictionRecord[]): numb
   const resolved = predictions.filter((item) => item.resolved && item.hit !== undefined);
   if (resolved.length === 0) return null;
   return resolved.reduce((sum, item) => sum + (item.probability - (item.hit ? 1 : 0)) ** 2, 0) / resolved.length;
+}
+
+export function logLossSimples(predictions: readonly PredictionRecord[]): number | null {
+  const resolved = predictions.filter((item) => item.resolved && item.hit !== undefined);
+  if (resolved.length === 0) return null;
+  return resolved.reduce((sum, item) => {
+    const p = Math.max(0.001, Math.min(0.999, item.probability));
+    const hit = item.hit ? 1 : 0;
+    return sum - (hit * Math.log(p) + (1 - hit) * Math.log(1 - p));
+  }, 0) / resolved.length;
 }
