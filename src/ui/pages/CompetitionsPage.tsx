@@ -18,6 +18,7 @@ import type { AppController } from '../../app/useAppData';
 import { StandingsTable } from '../components/StandingsTable';
 import { TeamCrest } from '../components/TeamCrest';
 import { Badge, Button, Card, EmptyState, Field, inputClass, Modal } from '../components/Primitives';
+import { WatchLiveButton } from '../components/WatchLiveButton';
 
 const FORMAT_LABELS: Record<CompetitionFormat, string> = {
   league: 'Liga / Campeonato',
@@ -348,6 +349,7 @@ export function CompetitionsPage({ controller }: { controller: AppController }) 
                           </button>
                           <span className="min-w-0 flex-1 truncate font-semibold text-slate-100">{away?.shortName ?? '—'}</span>
                           <TeamCrest team={away} size={22} />
+                          <div className="shrink-0"><WatchLiveButton compact match={{ id: fixture.id, home: home?.name ?? 'Casa', away: away?.name ?? 'Fora', league: competition?.name }} /></div>
                         </div>
                       );
                     })}

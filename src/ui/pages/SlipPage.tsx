@@ -13,6 +13,7 @@ import { calibrationBins } from '../../core/probability/model';
 import { binaryBrierScore } from '../../core/slip/model';
 import type { useSlip } from '../../app/useSlip';
 import { Badge, Button, Card, EmptyState, inputClass } from '../components/Primitives';
+import { WatchLiveButton } from '../components/WatchLiveButton';
 
 const STATUS_LABEL = {
   pendente: { label: 'Pendente', tone: 'neutral' as const },
@@ -101,14 +102,17 @@ export function SlipPage({
                       {item.marketLabel} · {(item.probability * 100).toFixed(1)}% · odd teórica {item.odd.toFixed(2)}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => slip.removeSelection(item.id)}
-                    aria-label={`Remover ${item.marketLabel}`}
-                    className="rounded-lg p-1.5 text-[#8A97A6] transition hover:bg-red-500/15 hover:text-red-300"
-                  >
-                    <X size={14} />
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <WatchLiveButton compact match={{ id: item.matchId, home: item.matchLabel.split(' vs ')[0] || item.matchLabel, away: item.matchLabel.split(' vs ')[1] || '', league: item.leagueCode, kickoff: item.kickoff }} />
+                    <button
+                      type="button"
+                      onClick={() => slip.removeSelection(item.id)}
+                      aria-label={`Remover ${item.marketLabel}`}
+                      className="rounded-lg p-1.5 text-[#8A97A6] transition hover:bg-red-500/15 hover:text-red-300"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

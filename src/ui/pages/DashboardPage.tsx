@@ -8,6 +8,7 @@ import { useSlip } from '../../app/useSlip';
 import { binaryBrierScore, logLossSimples } from '../../core/slip/model';
 import { Badge, Button, Card, EmptyState } from '../components/Primitives';
 import { KPIStatCard, ProbabilityBar, PitchPanel } from '../components/FutebolLabUI';
+import { WatchLiveButton } from '../components/WatchLiveButton';
 
 function fmtDate(v: string) {
   const d = new Date(v);
@@ -121,6 +122,7 @@ export function DashboardPage(_props?: any) {
               <h2 className="mt-1 text-xl font-bold text-white">{featured ? `${featured.home.name} vs ${featured.away.name}` : 'Sem jogo em destaque'}</h2>
             </div>
             <div className="flex items-center gap-2">
+              {featured && <WatchLiveButton match={{ id: featured.id, home: featured.home.name, away: featured.away.name, league: featured.leagueName, kickoff: featured.date }} />}
               {featured && statusPill(featured)}
               {featured?.leagueName && <span className="hidden sm:inline text-xs text-[#7f8ea0]">{featured.leagueName}</span>}
             </div>
@@ -264,9 +266,12 @@ export function DashboardPage(_props?: any) {
                         <ProbabilityBar home={ph} draw={pd} away={pa} compact />
                       </div>
                     ) : <div className="mt-4 text-[11px] text-[#708195]">{m.status==='post' ? 'Resultado final registado.' : 'Probabilidades indisponíveis.'}</div>}
-                    <div className="mt-3 flex items-center justify-between text-[10px] text-[#6f7f91]">
-                      <span>{m.status==='pre' ? fmtDate(m.date) : (m.statusDetail || m.leagueName)}</span>
-                      {a && <span className="inline-flex items-center gap-1 text-[#8fdcc2]"><Activity size={11}/>AI</span>}
+                    <div className="mt-3 flex items-center justify-between gap-2 text-[10px] text-[#6f7f91]">
+                      <span className="truncate">{m.status==='pre' ? fmtDate(m.date) : (m.statusDetail || m.leagueName)}</span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {a && <span className="inline-flex items-center gap-1 text-[#8fdcc2]"><Activity size={11}/>AI</span>}
+                        <WatchLiveButton compact match={{ id: m.id, home: m.home.name, away: m.away.name, league: m.leagueName, kickoff: m.date }} />
+                      </div>
                     </div>
                   </div>
                 );

@@ -5,6 +5,7 @@ import type { AppController } from '../../app/useAppData';
 import { MatchDetail } from '../components/MatchDetail';
 import { Badge, Button, Card, EmptyState } from '../components/Primitives';
 import { TeamCrest } from '../components/TeamCrest';
+import { WatchLiveButton } from '../components/WatchLiveButton';
 
 export function MatchesPage({
   controller,
@@ -80,9 +81,12 @@ export function MatchesPage({
                     <Badge tone="neon">xG {match.stats.home.xG.toFixed(1)} - {match.stats.away.xG.toFixed(1)}</Badge>
                     <span>{match.stats.home.shots + match.stats.away.shots} remates</span>
                   </div>
-                  <Button size="sm" variant="secondary" onClick={() => onSelectMatch(match)} title="Ver detalhe">
-                    <Eye size={14} /> <span className="hidden sm:inline">Detalhe</span>
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <WatchLiveButton compact match={{ id: match.id, home: home?.name ?? 'Casa', away: away?.name ?? 'Fora', league: match.stage ?? (match.competitionId ? 'Competição' : 'Amigável'), kickoff: match.playedAt }} />
+                    <Button size="sm" variant="secondary" onClick={() => onSelectMatch(match)} title="Ver detalhe">
+                      <Eye size={14} /> <span className="hidden sm:inline">Detalhe</span>
+                    </Button>
+                  </div>
                 </div>
               );
             })}

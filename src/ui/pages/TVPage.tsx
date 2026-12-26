@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Hls from 'hls.js';
 import { Maximize2, Radio, RefreshCw, Search, Signal, Star, Tv, X, Play, AlertTriangle } from 'lucide-react';
 import { Badge, Button, Card, EmptyState } from '../components/Primitives';
+import { getPendingTvChannel } from '../components/WatchLiveButton';
 
 type Channel = {
   id: string;
@@ -63,9 +64,11 @@ export function TVPage() {
       if (list.length === 0) throw new Error('Nenhum canal de futebol disponível.');
       setManifest(data);
       setChannels(list);
+      const pending = getPendingTvChannel();
       const lastId = loadLS<string | null>(LAST_CHANNEL_KEY, null);
-      if (lastId) {
-        const found = list.find((c) => c.id === lastId);
+      const pickId = pending || lastId;
+      if (pickId) {
+        const found = list.find((c) => c.id === pickId);
         if (found) setCurrent(found);
       }
       if (data.generatedAt) saveLS(LAST_UPDATED_KEY, data.generatedAt);
