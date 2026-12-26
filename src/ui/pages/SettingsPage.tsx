@@ -8,8 +8,8 @@ export function SettingsPage({ controller }: { controller: AppController }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
-  const tvUrl = typeof window !== 'undefined' ? localStorage.getItem('futebollab-tv-playlist-url') : null;
-  const tvCount = typeof window !== 'undefined' ? (() => { try { const v = JSON.parse(localStorage.getItem('futebollab-tv-playlist') || '[]'); return Array.isArray(v) ? v.length : 0; } catch { return 0; } })() : 0;
+  const tvFavCount = typeof window !== 'undefined' ? (() => { try { const v = JSON.parse(localStorage.getItem('futebollab-tv-favorites') || '[]'); return Array.isArray(v) ? v.length : 0; } catch { return 0; } })() : 0;
+  const tvLast = typeof window !== 'undefined' ? localStorage.getItem('futebollab-tv-last-channel') : null;
 
   const download = async () => {
     setBusy(true);
@@ -93,8 +93,8 @@ export function SettingsPage({ controller }: { controller: AppController }) {
               <Badge tone="neon">Operacional</Badge>
             </div>
             <div className="flex items-center justify-between gap-3 rounded-xl border border-white/8 bg-white/[0.02] px-3 py-3">
-              <div className="flex items-center gap-2"><Tv size={15} className="text-[#8A97A6]" /><div><div className="text-sm font-medium text-white">Módulo TV</div><div className="text-[11px] text-[#708195]">{tvCount} canais guardados localmente</div></div></div>
-              <Badge tone={tvUrl ? 'neon' : 'neutral'}>{tvUrl ? 'URL configurada' : 'Sem URL'}</Badge>
+              <div className="flex items-center gap-2"><Tv size={15} className="text-[#8A97A6]" /><div><div className="text-sm font-medium text-white">Módulo TV</div><div className="text-[11px] text-[#708195]">Canais de futebol PT/BR · {tvFavCount} favoritos locais</div></div></div>
+              <Badge tone={tvLast ? 'neon' : 'neutral'}>{tvLast ? 'Pronto' : 'Sem último canal'}</Badge>
             </div>
           </div>
         </Card>

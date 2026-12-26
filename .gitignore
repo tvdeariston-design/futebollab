@@ -1,8 +1,6 @@
-node_modules
-dist
+node_modules/
+dist/
 .DS_Store
-*.local
-.env
-.env.*
-coverage
-*.tsbuildinfo
+*.log
+public/data/tv-playlist.json
+tsconfig*.tsbuildinfo
