@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Maximize2, RefreshCw, Search, Star, Tv, Upload, X, Play } from 'lucide-react';
+import { Maximize2, Radio, RefreshCw, Search, Signal, Star, Tv, Upload, X, Play } from 'lucide-react';
 import { Badge, Button, Card, EmptyState } from '../components/Primitives';
 
 type StreamInfo = {
@@ -178,27 +178,33 @@ export function TVPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00d4ff]">Live TV module</div>
-          <h1 className="mt-1 text-3xl font-black tracking-tight text-white">FUTEBOLLAB TV</h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#8A97A6]">Carrega a tua playlist M3U localmente. A URL fica guardada apenas no teu dispositivo.</p>
+      <section className="cinema-panel rounded-[28px] p-5 sm:p-7">
+        <div className="scanline" />
+        <div className="pointer-events-none absolute right-0 top-0 h-64 w-64 rounded-full bg-[#00d4ff]/10 blur-3xl" />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#00d4ff]">Cinematic Broadcast</div>
+            <h1 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-5xl">FUTEBOLLAB <span className="bg-[linear-gradient(90deg,#00ff9d,#00d4ff)] bg-clip-text text-transparent">TV</span></h1>
+            <p className="mt-2 max-w-2xl text-sm text-[#8A97A6]">Player e canais num ambiente de streaming premium. A tua playlist M3U fica guardada apenas no dispositivo.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="blue">{streams.length} canais</Badge>
+            <Badge tone="neon">{favoriteCount} favoritos</Badge>
+            <Badge tone="neutral">{lastUpdated ? `Atualizado ${new Date(lastUpdated).toLocaleString('pt-PT')}` : 'Sem atualização'}</Badge>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="blue">{streams.length} canais</Badge>
-          <Badge tone="neon">{favoriteCount} favoritos</Badge>
-          {lastUpdated && <Badge tone="neutral">Atualizado: {new Date(lastUpdated).toLocaleString('pt-PT')}</Badge>}
-        </div>
-      </div>
+      </section>
 
-      <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
-        <Card className="overflow-hidden">
+      <div className="grid gap-6 xl:grid-cols-[1.65fr_0.95fr]">
+        <div className="cinema-panel rounded-[28px] overflow-hidden">
           <div className="flex items-center justify-between border-b border-white/8 px-5 py-4">
-            <div className="flex items-center gap-2"><Tv size={16} className="text-[#00ff9d]" /><span className="font-bold text-white">Player</span></div>
-            {currentStream && <Badge tone="neon">A reproduzir</Badge>}
+            <div className="flex items-center gap-2"><Tv size={16} className="text-[#00ff9d]" /><span className="font-bold text-white">Broadcast Player</span></div>
+            <div className="flex items-center gap-2">
+              {currentStream ? <Badge tone="neon"><span className="h-1.5 w-1.5 rounded-full bg-[#00ff9d] animate-pulse-live" />ON AIR</Badge> : <Badge tone="neutral">Standby</Badge>}
+            </div>
           </div>
           <div className="p-4 sm:p-5">
-            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black/50 aspect-video">
+            <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black/60 aspect-video shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
               {currentStream ? (
                 <>
                   <video ref={videoRef} autoPlay playsInline controls className="h-full w-full object-contain bg-black">
@@ -206,99 +212,108 @@ export function TVPage() {
                     <source src={currentStream.url} />
                     O navegador não suporta reprodução deste stream.
                   </video>
-                  <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/70 to-transparent p-4">
-                    <div className="text-sm font-bold text-white">{currentStream.name}</div>
-                    <div className="text-[11px] text-[#9aa8b7]">{currentStream.category}</div>
+                  <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/80 via-black/25 to-transparent p-4 sm:p-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <div className="text-lg font-black text-white">{currentStream.name}</div>
+                        <div className="mt-1 text-[11px] text-[#b7c4d1]">{currentStream.category}</div>
+                      </div>
+                      <div className="rounded-full border border-[#00ff9d]/25 bg-black/35 px-3 py-1 text-[10px] font-bold text-[#7dffca]">LIVE STREAM</div>
+                    </div>
                   </div>
                 </>
               ) : (
-                <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-3 p-6 text-center">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#00ff9d]/20 bg-[#00ff9d]/8 text-[#00ff9d]"><Play size={22} /></div>
-                  <div>
-                    <div className="text-base font-bold text-white">Nenhum canal selecionado</div>
-                    <p className="mt-1 text-sm text-[#8A97A6]">Escolhe um canal na lista para iniciar a reprodução.</p>
+                <div className="relative flex h-full min-h-[280px] flex-col items-center justify-center gap-4 p-6 text-center">
+                  <div className="absolute inset-0 pitch-grid opacity-10" />
+                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,255,157,0.10),transparent_45%)]" />
+                  <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-[#00ff9d]/20 bg-[#00ff9d]/8 text-[#00ff9d] shadow-[0_0_30px_rgba(0,255,157,0.12)]"><Play size={24} /></div>
+                  <div className="relative">
+                    <div className="text-lg font-bold text-white">Nenhum canal selecionado</div>
+                    <p className="mt-1 text-sm text-[#8A97A6]">Escolhe um canal na grelha para iniciar a reprodução.</p>
                   </div>
                 </div>
               )}
             </div>
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               <Button variant="secondary" size="sm" onClick={toggleFullscreen} disabled={!currentStream}><Maximize2 size={14} />{fullscreen ? 'Sair fullscreen' : 'Fullscreen'}</Button>
               <Button variant="ghost" size="sm" onClick={stopPlayback} disabled={!currentStream}><X size={14} />Parar</Button>
               {currentStream && <span className="ml-auto text-xs text-[#8A97A6] self-center truncate max-w-full">{currentStream.name}</span>}
             </div>
-            <p className="mt-3 text-[11px] text-[#6f7f91]">Nota: alguns streams M3U8 dependem do suporte HLS do navegador/dispositivo.</p>
+            <p className="mt-3 text-[11px] text-[#6f7f91]">Nota: a reprodução M3U8 depende do suporte HLS do navegador/dispositivo.</p>
           </div>
-        </Card>
+        </div>
 
         <Card className="p-5">
-          <div className="flex items-center gap-2 text-[#00ff9d]"><RefreshCw size={16} /><h2 className="text-base font-bold text-white">Fonte da playlist</h2></div>
+          <div className="flex items-center gap-2 text-[#00ff9d]"><Signal size={16} /><h2 className="text-base font-bold text-white">Fonte da playlist</h2></div>
           <p className="mt-2 text-xs leading-relaxed text-[#8A97A6]">A URL é usada apenas localmente no teu browser e guardada no LocalStorage. Não é escrita no código-fonte.</p>
           <label className="mt-4 block text-[11px] font-semibold uppercase tracking-wider text-[#8A97A6]">URL M3U</label>
-          <input type="text" value={playlistUrl} onChange={(e) => setPlaylistUrl(e.target.value)} placeholder="https://..." className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1118]/80 px-3 py-2.5 text-sm text-white outline-none focus:border-[#00d4ff]/60" />
+          <input type="text" value={playlistUrl} onChange={(e) => setPlaylistUrl(e.target.value)} placeholder="https://..." className="mt-2 w-full rounded-xl border border-white/10 bg-[#0b1118]/80 px-3 py-3 text-sm text-white outline-none focus:border-[#00d4ff]/60" />
           <div className="mt-3 flex flex-wrap gap-2">
             <Button size="sm" onClick={() => void loadPlaylist()} disabled={!playlistUrl.trim() || loading}><RefreshCw size={14} className={loading?'animate-spin':''} />{loading ? 'A carregar...' : 'Carregar URL'}</Button>
             <input ref={fileRef} type="file" accept=".m3u,.m3u8,text/plain" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) importFromFile(f); e.currentTarget.value=''; }} />
             <Button variant="secondary" size="sm" onClick={() => fileRef.current?.click()}><Upload size={14} />Importar ficheiro</Button>
           </div>
           {error && <div className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200">{error}</div>}
-          <div className="mt-5 space-y-2 text-xs text-[#8A97A6]">
-            <div className="flex justify-between gap-3 rounded-lg border border-white/6 bg-white/[0.02] px-3 py-2"><span>Estado</span><span className="text-white font-medium">{loading ? 'A carregar' : streams.length ? 'Playlist carregada' : 'Sem playlist'}</span></div>
-            <div className="flex justify-between gap-3 rounded-lg border border-white/6 bg-white/[0.02] px-3 py-2"><span>Canais</span><span className="text-white font-medium">{streams.length}</span></div>
-            <div className="flex justify-between gap-3 rounded-lg border border-white/6 bg-white/[0.02] px-3 py-2"><span>Favoritos</span><span className="text-white font-medium">{favoriteCount}</span></div>
+          <div className="mt-5 grid grid-cols-2 gap-2 text-xs">
+            <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[#708195]">Estado</div><div className="mt-1 font-semibold text-white">{loading ? 'A carregar' : streams.length ? 'Pronto' : 'Sem playlist'}</div></div>
+            <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[#708195]">Canais</div><div className="mt-1 font-semibold text-white">{streams.length}</div></div>
+            <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[#708195]">Favoritos</div><div className="mt-1 font-semibold text-white">{favoriteCount}</div></div>
+            <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[#708195]">Modo</div><div className="mt-1 font-semibold text-white">Local only</div></div>
           </div>
         </Card>
       </div>
 
-      <Card className="p-5">
+      <Card className="p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00ff9d]">Canais</div>
-            <h2 className="mt-1 text-xl font-bold text-white">Biblioteca de canais</h2>
+            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00ff9d]">Channel Grid</div>
+            <h2 className="mt-1 text-2xl font-black text-white">Canais</h2>
+            <p className="mt-1 text-sm text-[#8A97A6]">Pesquisa, categorias e favoritos com acesso rápido.</p>
           </div>
           <div className="flex flex-1 flex-col gap-3 sm:flex-row lg:max-w-2xl">
             <label className="relative flex-1">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#708195]" />
-              <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Pesquisar canal..." className="w-full rounded-xl border border-white/10 bg-[#0b1118]/80 py-2.5 pl-9 pr-3 text-sm text-white outline-none focus:border-[#00ff9d]/50" />
+              <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Pesquisar canal..." className="w-full rounded-xl border border-white/10 bg-[#0b1118]/80 py-3 pl-9 pr-3 text-sm text-white outline-none focus:border-[#00ff9d]/50" />
             </label>
-            <button type="button" onClick={() => setShowFavOnly(v=>!v)} className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition ${showFavOnly ? 'border-[#00ff9d]/30 bg-[#00ff9d]/10 text-[#7dffca]' : 'border-white/10 bg-white/[0.03] text-[#8A97A6]'}`}>
+            <button type="button" onClick={() => setShowFavOnly(v=>!v)} className={`rounded-xl border px-4 py-3 text-xs font-bold transition ${showFavOnly ? 'border-[#00ff9d]/30 bg-[#00ff9d]/10 text-[#7dffca]' : 'border-white/10 bg-white/[0.03] text-[#8A97A6]'}`}>
               ★ Favoritos
             </button>
           </div>
         </div>
 
-        <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
           {groups.map((group) => (
             <button key={group} type="button" onClick={() => setFilterCategory(group)}
-              className={`shrink-0 rounded-xl px-3 py-2 text-xs font-bold transition ${filterCategory === group ? 'bg-[#00ff9d]/12 text-[#7dffca] border border-[#00ff9d]/25' : 'border border-white/8 text-[#8A97A6] hover:text-white hover:bg-white/[0.04]'}`}>
+              className={`shrink-0 rounded-xl px-3 py-2 text-xs font-bold transition ${filterCategory === group ? 'bg-[#00ff9d]/12 text-[#7dffca] border border-[#00ff9d]/25 shadow-[0_0_0_1px_rgba(0,255,157,0.08)]' : 'border border-white/8 text-[#8A97A6] hover:text-white hover:bg-white/[0.04]'}`}>
               {group}
             </button>
           ))}
         </div>
 
-        <div className="mt-4">
+        <div className="mt-5">
           {loading ? (
-            <div className="py-12 text-center text-[#8A97A6]">A carregar playlist...</div>
+            <div className="py-14 text-center text-[#8A97A6]">A carregar playlist...</div>
           ) : streams.length === 0 ? (
             <EmptyState title="Nenhum canal carregado" description="Configura a URL M3U ou importa um ficheiro .m3u/.m3u8 para começar." action={<Button size="sm" onClick={() => fileRef.current?.click()}>Importar ficheiro</Button>} />
           ) : filteredStreams.length === 0 ? (
             <EmptyState title="Nenhum canal encontrado" description="Ajusta a pesquisa, categoria ou filtro de favoritos." action={<Button size="sm" variant="secondary" onClick={() => { setSearchQuery(''); setFilterCategory('Todas'); setShowFavOnly(false); }}>Limpar filtros</Button>} />
           ) : (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
               {filteredStreams.map((stream) => {
                 const active = currentStream?.id === stream.id;
                 const fav = stream.favorite || favoriteIds.has(stream.id);
                 return (
-                  <div key={stream.id} className={`group rounded-2xl border p-3 transition ${active ? 'border-[#00ff9d]/35 bg-[#00ff9d]/[0.06] shadow-[0_0_0_1px_rgba(0,255,157,0.08)]' : 'border-white/8 bg-white/[0.02] hover:bg-white/[0.04] hover:border-white/14'}`}>
+                  <div key={stream.id} className={`group rounded-2xl border p-3 transition ${active ? 'border-[#00ff9d]/35 bg-[linear-gradient(180deg,rgba(0,255,157,0.10),rgba(10,16,20,0.92))] shadow-[0_0_0_1px_rgba(0,255,157,0.10),0_18px_40px_rgba(0,0,0,0.28)]' : 'border-white/8 bg-[linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0.015))] hover:bg-white/[0.04] hover:border-white/14'}`}>
                     <div className="flex items-center gap-3">
                       <button type="button" onClick={() => selectStream(stream)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-black/25">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-black/30">
                           {stream.logo ? <img src={stream.logo} alt="" loading="lazy" className="h-full w-full object-contain p-1" /> : <span className="text-[10px] font-bold text-[#7f8ea0]">{stream.name.slice(0,2).toUpperCase()}</span>}
                         </div>
                         <div className="min-w-0">
                           <div className="truncate text-sm font-semibold text-white">{stream.name}</div>
                           <div className="mt-1 flex items-center gap-2">
                             <span className="truncate text-[10px] text-[#708195]">{stream.category}</span>
-                            {active && <span className="text-[10px] font-bold text-[#00ff9d]">A tocar</span>}
+                            {active && <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#00ff9d]"><Radio size={10} />A tocar</span>}
                           </div>
                         </div>
                       </button>

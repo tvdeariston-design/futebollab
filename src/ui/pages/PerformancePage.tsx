@@ -40,14 +40,17 @@ export function PerformancePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00d4ff]">Model performance</div>
-          <h1 className="mt-1 text-3xl font-black tracking-tight text-white">DESEMPENHO ESTATÍSTICO</h1>
-          <p className="mt-2 text-sm text-[#8A97A6]">Métricas calculadas apenas sobre previsões reais resolvidas. Sem dados fictícios.</p>
+      <section className="cinema-panel rounded-[28px] p-6 sm:p-7">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#00d4ff]/10 blur-3xl" />
+        <div className="relative flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#00d4ff]">AI Performance Center</div>
+            <h1 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-4xl">DESEMPENHO <span className="bg-[linear-gradient(90deg,#00ff9d,#00d4ff)] bg-clip-text text-transparent">ESTATÍSTICO</span></h1>
+            <p className="mt-2 max-w-2xl text-sm text-[#8A97A6]">Métricas calculadas apenas sobre previsões reais resolvidas. Sem dados fictícios.</p>
+          </div>
+          <Badge tone={total > 0 ? 'neon' : 'amber'}>{total > 0 ? 'Amostra real ativa' : 'Amostra insuficiente'}</Badge>
         </div>
-        <Badge tone={total > 0 ? 'neon' : 'amber'}>{total > 0 ? 'Amostra real ativa' : 'Amostra insuficiente'}</Badge>
-      </div>
+      </section>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {kpis.map((k) => (

@@ -35,22 +35,25 @@ export function SlipPage({
   const bins = calibrationBins(resolved.map((item) => ({ probability: item.probability, hit: Boolean(item.hit) })));
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-[#00d4ff]">
-            <ClipboardList size={18} />
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Virtual slip intelligence</span>
+    <div className="space-y-6">
+      <section className="cinema-panel rounded-[28px] p-6 sm:p-7">
+        <div className="pointer-events-none absolute right-0 top-0 h-52 w-52 rounded-full bg-[#00ff9d]/10 blur-3xl" />
+        <div className="relative flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-[#00d4ff]">
+              <ClipboardList size={18} />
+              <span className="text-[11px] font-bold uppercase tracking-[0.24em]">Slip Intelligence</span>
+            </div>
+            <h1 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-5xl">Boletim <span className="bg-[linear-gradient(90deg,#00ff9d,#00d4ff)] bg-clip-text text-transparent">Virtual</span></h1>
+            <p className="mt-2 max-w-2xl text-sm text-[#8A97A6]">
+              Testa combinações de probabilidades sobre jogos reais. Sem apostas, sem dinheiro e sem ganhos.
+            </p>
           </div>
-          <h1 className="mt-1 text-3xl font-black tracking-tight text-white sm:text-4xl">Boletim Virtual</h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#8A97A6]">
-            Testa combinações de probabilidades sobre jogos reais. Sem apostas, sem dinheiro e sem ganhos.
-          </p>
+          <Button variant="secondary" size="sm" onClick={goToAnalysis}>
+            <BarChart3 size={14} /> Escolher jogos
+          </Button>
         </div>
-        <Button variant="secondary" size="sm" onClick={goToAnalysis}>
-          <BarChart3 size={14} /> Escolher jogos
-        </Button>
-      </div>
+      </section>
 
       <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs leading-relaxed text-amber-200">
         <span className="inline-flex items-center gap-1.5 font-bold">
