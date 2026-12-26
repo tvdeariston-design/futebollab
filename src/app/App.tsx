@@ -10,23 +10,31 @@ import { useAppData } from './useAppData';
 import { useRealData } from './useRealData';
 import { useSlip } from './useSlip';
 import { readRouteFromHash, navigateTo, routes, type RoutePath } from './routes';
+import { Activity, BarChart3, History, LayoutDashboard, Settings2, Ticket, Tv } from 'lucide-react';
+
+const ICONS: Record<RoutePath, any> = {
+  '/': LayoutDashboard,
+  '/analise': Activity,
+  '/boletim': Ticket,
+  '/historico': History,
+  '/desempenho': BarChart3,
+  '/tv': Tv,
+  '/definicoes': Settings2,
+};
 
 export function App() {
   const controller = useAppData();
   const [route, setRoute] = useState<RoutePath>(readRouteFromHash);
 
-  const realEnabled = route === '/analise' || route === '/boletim';
+  const realEnabled = route === '/analise' || route === '/boletim' || route === '/';
   const real = useRealData('eng.1', realEnabled);
   const slip = useSlip(realEnabled ? real.data : null);
 
-  const go = useCallback(
-    (path: RoutePath) => {
-      navigateTo(path);
-      setRoute(path);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    },
-    [navigateTo, setRoute],
-  );
+  const go = useCallback((path: RoutePath) => {
+    navigateTo(path);
+    setRoute(path);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   useEffect(() => {
     const onHashChange = () => setRoute(readRouteFromHash());
@@ -41,140 +49,106 @@ export function App() {
     }
   }, [controller.toast]);
 
+  const routeLabel = routes.find((item) => item.path === route)?.label ?? 'FutebolLab';
+
   return (
-    <div className="min-h-screen pb-20 lg:pb-0">
-      <div className="mx-auto flex max-w-[1440px]">
-        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line/80 bg-panel/70 px-4 py-6 lg:flex">
+    <div className="min-h-screen pb-24 lg:pb-0">
+      <div className="mx-auto flex max-w-[1680px]">
+        <aside className="sticky top-0 hidden h-screen w-[260px] shrink-0 flex-col border-r border-white/8 bg-[#090d13]/70 px-4 py-6 backdrop-blur-xl lg:flex">
           <button type="button" onClick={() => go('/')} className="mb-8 flex items-center gap-3 text-left">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-neon/40 bg-neon/10 text-neon">
-              <div className="h-10 w-10 rounded-xl bg-neon/30 flex items-center justify-center text-neon text-xs font-bold">FL</div>
+            <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-[#00ff9d]/30 bg-[linear-gradient(135deg,rgba(0,255,157,0.18),rgba(0,212,255,0.12))] text-[#00ff9d] shadow-[0_0_30px_rgba(0,255,157,0.12)]">
+              <span className="text-sm font-black">FL</span>
             </span>
             <span>
-              <span className="block text-lg font-black tracking-tight text-white">FutebolLab</span>
-              <span className="text-[10px] uppercase tracking-widest text-muted">Simulador de Dados</span>
+              <span className="block text-lg font-black tracking-tight text-white">FUTEBOLLAB</span>
+              <span className="text-[10px] uppercase tracking-[0.24em] text-[#7f8ea0]">Football Intelligence</span>
             </span>
           </button>
 
+          <div className="mb-4 px-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#6f7f91]">Centro de controlo</div>
           <nav aria-label="Navegação principal" className="flex flex-col gap-1.5">
             {routes.map((item) => {
               const active = route === item.path;
+              const Icon = ICONS[item.path];
               return (
                 <button
                   key={item.path}
                   type="button"
                   onClick={() => go(item.path)}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
-                    active ? 'bg-neon/12 text-neon border border-neon/30' : 'text-muted hover:bg-panel-2 hover:text-white border border-transparent'}
+                  className={`group flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition-all ${
+                    active
+                      ? 'bg-[linear-gradient(90deg,rgba(0,255,157,0.14),rgba(0,212,255,0.06))] text-white border border-[#00ff9d]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'
+                      : 'text-[#8A97A6] hover:bg-white/[0.04] hover:text-white border border-transparent'
                   }`}
                 >
-                  {item.label}
+                  <Icon size={17} className={active ? 'text-[#00ff9d]' : 'text-[#7f8ea0] group-hover:text-[#9fdcc6]'} />
+                  <span>{item.label}</span>
+                  {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#00ff9d] shadow-[0_0_10px_#00ff9d]" />}
                 </button>
               );
             })}
           </nav>
 
-          <div className="mt-auto rounded-xl border border-line bg-ink/50 p-3 text-[11px] text-muted">
-            <div className="flex items-center gap-1.5 font-semibold text-neon">
-              <span>Modo offline</span>
+          <div className="mt-auto space-y-3">
+            <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-[#8A97A6]">Estado do sistema</span>
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#00ff9d]"><span className="h-1.5 w-1.5 rounded-full bg-[#00ff9d] animate-pulse-live" />LIVE READY</span>
+              </div>
+              <p className="mt-2 text-[11px] leading-relaxed text-[#7f8ea0]">Dados locais preservados. ESPN em tempo real quando disponível.</p>
             </div>
-            <p className="mt-1 leading-relaxed">Dados guardados apenas neste dispositivo.</p>
           </div>
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line/80 bg-ink/85 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
-            <button type="button" onClick={() => go('/')} className="flex items-center gap-2.5 lg:hidden">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-neon/40 bg-neon/10 text-neon">
-                <div className="h-9 w-9 rounded-xl bg-neon/30 flex items-center justify-center text-neon text-xs font-bold">FL</div>
-              </span>
-              <span className="text-base font-black text-white">FutebolLab</span>
-            </button>
-            <div className="hidden text-xs font-semibold uppercase tracking-widest text-muted lg:block">
-              {routes.find((item) => item.path === route)?.label}
+          <header className="sticky top-0 z-30 border-b border-white/8 bg-[#07090d]/72 backdrop-blur-xl">
+            <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+              <div className="flex items-center gap-3">
+                <button type="button" onClick={() => go('/')} className="flex items-center gap-2.5 lg:hidden">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#00ff9d]/30 bg-[#00ff9d]/10 text-[#00ff9d] text-xs font-black">FL</span>
+                  <span className="text-base font-black text-white">FUTEBOLLAB</span>
+                </button>
+                <div className="hidden lg:block">
+                  <div className="text-[10px] uppercase tracking-[0.22em] text-[#6f7f91]">Plataforma de inteligência futebolística</div>
+                  <div className="text-sm font-semibold text-white">{routeLabel}</div>
+                </div>
+              </div>
+
+              <div className="hidden md:flex items-center gap-2 flex-1 max-w-xl mx-4">
+                <div className="flex w-full items-center gap-2 rounded-xl border border-white/8 bg-white/[0.03] px-3 py-2 text-sm text-[#7f8ea0]">
+                  <span className="text-[#00ff9d]">⌕</span>
+                  <span className="truncate">Pesquisar jogos, ligas ou equipas (use Análise/Histórico)</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="hidden sm:inline-flex items-center gap-2 rounded-full border border-[#00ff9d]/20 bg-[#00ff9d]/8 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8fffd0]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#00ff9d] animate-pulse-live" /> LIVE
+                </span>
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[10px] font-semibold text-[#9aa8b7]">
+                  Dados: {real.data?.source ?? (controller.loading ? 'a carregar' : 'local')}
+                </span>
+              </div>
             </div>
-            <div className="flex items-center gap-1.5 lg:hidden">
-              <button
-                type="button"
-                onClick={() => go('/analise')}
-                aria-label="Análise Real"
-                aria-current={route === '/analise' ? 'page' : undefined}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition ${
-                  route === '/analise'
-                    ? 'border-neon/40 bg-neon/12 text-neon'
-                    : 'border-line bg-panel/80 text-muted'
-                }`}
-              >
-                <span className="text-xs font-bold">A</span> <span className="hidden sm:inline">Análise</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => go('/boletim')}
-                aria-label="Boletim Virtual"
-                aria-current={route === '/boletim' ? 'page' : undefined}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition ${
-                  route === '/boletim'
-                    ? 'border-neon/40 bg-neon/12 text-neon'
-                    : 'border-line bg-panel/80 text-muted'
-                }`}
-              >
-                <span className="text-xs font-bold">B</span> <span className="hidden sm:inline">Boletim</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => go('/historico')}
-                aria-label="Histórico"
-                aria-current={route === '/historico' ? 'page' : undefined}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition ${
-                  route === '/historico'
-                    ? 'border-neon/40 bg-neon/12 text-neon'
-                    : 'border-line bg-panel/80 text-muted'
-                }`}
-              >
-                <span className="text-xs font-bold">H</span> <span className="hidden sm:inline">Histórico</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => go('/desempenho')}
-                aria-label="Desempenho"
-                aria-current={route === '/desempenho' ? 'page' : undefined}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition ${
-                  route === '/desempenho'
-                    ? 'border-neon/40 bg-neon/12 text-neon'
-                    : 'border-line bg-panel/80 text-muted'
-                }`}
-              >
-                <span className="text-xs font-bold">D</span> <span className="hidden sm:inline">Desempenho</span>
-              </button>
-            </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-neon/25 bg-neon/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-neon">
-              <span className="h-1.5 w-1.5 rounded-full bg-neon" /> Offline
-            </span>
           </header>
 
-          <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+          <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 page-enter">
             <ErrorBoundary key={route}>
               {controller.loading ? (
-                <div className="flex min-h-[50vh] items-center justify-center gap-3 text-sm text-neon">
-                  <div className="animate-spin h-6 w-6 border-2 border-neon/25 rounded-full border-neon/25 text-neon"></div> A carregar FutebolLab...
+                <div className="flex min-h-[55vh] items-center justify-center">
+                  <div className="glass-panel rounded-2xl px-8 py-6 text-center">
+                    <div className="mx-auto mb-3 h-10 w-10 rounded-full border-2 border-[#00ff9d]/20 border-t-[#00ff9d] animate-spin" />
+                    <div className="text-sm font-semibold text-white">A iniciar FUTEBOLLAB</div>
+                    <div className="mt-1 text-xs text-[#8A97A6]">A carregar dados locais e módulos de análise...</div>
+                  </div>
                 </div>
               ) : controller.error ? (
-                <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-6 text-center text-sm text-red-200">
-                  {controller.error}
-                </div>
+                <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-6 text-center text-sm text-red-200">{controller.error}</div>
               ) : (
                 <>
-                  {route === '/' && (
-                    <DashboardPage data={controller.data} navigate={go} onOpenMatch={() => {}} />
-                  )}
-                  {route === '/analise' && (
-                    <RealAnalysisPage
-                      real={real}
-                      onAddSelection={slip.addSelection}
-                      slipCount={slip.draft.length}
-                      goToSlip={() => go('/boletim')}
-                    />
-                  )}
+                  {route === '/' && <DashboardPage data={controller.data} navigate={go} onOpenMatch={() => {}} />}
+                  {route === '/analise' && <RealAnalysisPage real={real} onAddSelection={slip.addSelection} slipCount={slip.draft.length} goToSlip={() => go('/boletim')} />}
                   {route === '/boletim' && <SlipPage slip={slip} goToAnalysis={() => go('/analise')} />}
                   {route === '/historico' && <HistoricalPage controller={controller} />}
                   {route === '/desempenho' && <PerformancePage />}
@@ -186,50 +160,97 @@ export function App() {
           </main>
         </div>
       </div>
+
+      {/* Mobile bottom nav */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#080c12]/92 backdrop-blur-xl lg:hidden" aria-label="Navegação móvel">
+        <div className="mx-auto flex max-w-2xl gap-1 overflow-x-auto px-2 py-2 no-scrollbar">
+          {routes.map((item) => {
+            const Icon = ICONS[item.path];
+            const active = route === item.path;
+            return (
+              <button key={item.path} type="button" onClick={() => go(item.path)} className={`flex min-w-[64px] flex-1 flex-col items-center gap-1 rounded-xl px-2 py-2 text-[10px] font-semibold transition ${active ? 'text-[#00ff9d] bg-[#00ff9d]/8' : 'text-[#7f8ea0]'}`}>
+                <Icon size={18} />
+                <span className="whitespace-nowrap">{item.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
 
 function HistoricalPage({ controller }: { controller: ReturnType<typeof useAppData> }) {
   const { data } = controller;
-  const matches = data.matches.length > 0 ? data.matches : [];
-
+  const [q, setQ] = useState('');
+  const [state, setState] = useState<'all'|'played'|'pending'>('all');
+  const matches = (data.matches ?? []).slice().sort((a: any,b: any) => String(b.kickoff || b.id).localeCompare(String(a.kickoff || a.id)));
+  const filtered = matches.filter((m: any) => {
+    const home = m.homeTeam || m.homeName || '';
+    const away = m.awayTeam || m.awayName || '';
+    const played = m.homeScore !== undefined && m.awayScore !== undefined;
+    const stateOk = state==='all' || (state==='played' && played) || (state==='pending' && !played);
+    const qOk = !q.trim() || `${home} ${away} ${m.id}`.toLowerCase().includes(q.toLowerCase());
+    return stateOk && qOk;
+  });
+  const played = matches.filter((m: any) => m.homeScore !== undefined && m.awayScore !== undefined).length;
   return (
-    <div className="p-8 bg-panel/50 min-h-screen">
-      <h2 className="text-2xl font-bold text-neon mb-6">Histórico de Jogos</h2>
-      {matches.length === 0 && (
-        <p className="text-muted">Nenhum jogo no histórico.</p>
-      )}
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse border-border/50">
-          <thead>
-            <tr className="border-b border-neon/20 text-neutral-300 text-sm">
-              <th className="py-3 text-left">Jogo</th>
-              <th className="py-3 text-left">Casa</th>
-              <th className="py-3 text-left">Fora</th>
-              <th className="py-3 text-left">Resultado</th>
-            </tr>
-          </thead>
-          <tbody>
-            {matches.map((match) => {
-              const home = ((match as any) || {}).homeTeam || 'Equipa desconhecida';
-              const away = ((match as any) || {}).awayTeam || 'Equipa desconhecida';
-              const result =
-                match.homeScore !== undefined && match.awayScore !== undefined
-                  ? `${match.homeScore}-${match.awayScore}`
-                  : '—';
-              return (
-                <tr key={match.id} className="border-b border-border/30 hover:bg-panel/20">
-                  <td className="py-3 font-medium">{match.id}</td>
-                  <td className="py-3">{home}</td>
-                  <td className="py-3">{away}</td>
-                  <td className="py-3">{result}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00d4ff]">Arquivo de resultados</div>
+          <h1 className="mt-1 text-3xl font-black tracking-tight text-white">Histórico de Jogos</h1>
+          <p className="mt-2 max-w-2xl text-sm text-[#8A97A6]">Registo local de jogos e resultados guardados neste dispositivo.</p>
+        </div>
+        <div className="flex gap-2">
+          <span className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-[#9aa8b7]">Total: <strong className="text-white">{matches.length}</strong></span>
+          <span className="rounded-xl border border-[#00ff9d]/20 bg-[#00ff9d]/8 px-3 py-2 text-xs text-[#8fffd0]">Concluídos: <strong>{played}</strong></span>
+        </div>
       </div>
+      <div className="glass-card rounded-2xl p-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <input value={q} onChange={(e)=>setQ(e.target.value)} placeholder="Pesquisar equipa ou jogo..." className="flex-1 rounded-xl border border-white/10 bg-[#0b1118]/80 px-3 py-2.5 text-sm text-white outline-none focus:border-[#00d4ff]/50" />
+        <div className="flex gap-2">
+          {(['all','played','pending'] as const).map(s => (
+            <button key={s} type="button" onClick={()=>setState(s)} className={`rounded-xl px-3 py-2 text-xs font-bold border transition ${state===s?'border-[#00ff9d]/25 bg-[#00ff9d]/10 text-[#7dffca]':'border-white/10 text-[#8A97A6] hover:text-white'}`}>{s==='all'?'Todos':s==='played'?'Concluídos':'Pendentes'}</button>
+          ))}
+        </div>
+      </div>
+      {filtered.length === 0 ? (
+        <div className="glass-card rounded-2xl p-10 text-center text-[#8A97A6]">Nenhum jogo encontrado para este filtro.</div>
+      ) : (
+        <div className="glass-card rounded-2xl overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse min-w-[560px]">
+              <thead>
+                <tr className="border-b border-white/8 text-[#8A97A6] text-[11px] uppercase tracking-wider">
+                  <th className="py-3 px-4 text-left">Jogo</th>
+                  <th className="py-3 px-4 text-left">Casa</th>
+                  <th className="py-3 px-4 text-left">Fora</th>
+                  <th className="py-3 px-4 text-left">Resultado</th>
+                  <th className="py-3 px-4 text-left">Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((match: any) => {
+                  const home = match.homeTeam || match.homeName || 'Equipa desconhecida';
+                  const away = match.awayTeam || match.awayName || 'Equipa desconhecida';
+                  const playedMatch = match.homeScore !== undefined && match.awayScore !== undefined;
+                  const result = playedMatch ? `${match.homeScore}-${match.awayScore}` : '—';
+                  return (
+                    <tr key={match.id} className="border-b border-white/5 hover:bg-white/[0.03] transition">
+                      <td className="py-3 px-4 font-medium text-slate-200 text-sm">{match.id}</td>
+                      <td className="py-3 px-4 text-[#c8d3df] text-sm">{home}</td>
+                      <td className="py-3 px-4 text-[#c8d3df] text-sm">{away}</td>
+                      <td className="py-3 px-4 font-black text-[#00ff9d]">{result}</td>
+                      <td className="py-3 px-4"><span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold border ${playedMatch ? 'border-[#00ff9d]/25 bg-[#00ff9d]/10 text-[#7dffca]' : 'border-white/10 bg-white/5 text-[#9aa8b7]'}`}>{playedMatch ? 'Concluído' : 'Pendente'}</span></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

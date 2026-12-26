@@ -20,7 +20,7 @@ describe('FutebolLab — testes funcionais da interface', () => {
 
   it('carrega o dashboard e navega entre páginas', async () => {
     render(<App />);
-    expect(await screen.findByText('O teu laboratório')).toBeInTheDocument();
+    expect(await screen.findByText('Centro de controlo')).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Análise' })[0]!);
     expect(await screen.findByRole('heading', { name: 'Análise de Jogos Reais' })).toBeInTheDocument();
