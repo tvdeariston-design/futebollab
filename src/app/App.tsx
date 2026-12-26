@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import {
+  Activity,
   BarChart3,
   ClipboardList,
   Home,
   Loader2,
   Settings,
   Swords,
+  Ticket,
   Trophy,
   Users,
   WifiOff,
@@ -16,12 +18,16 @@ import { MatchDetail } from '../ui/components/MatchDetail';
 import { CompetitionsPage } from '../ui/pages/CompetitionsPage';
 import { DashboardPage } from '../ui/pages/DashboardPage';
 import { MatchesPage } from '../ui/pages/MatchesPage';
+import { RealAnalysisPage } from '../ui/pages/RealAnalysisPage';
 import { SettingsPage } from '../ui/pages/SettingsPage';
 import { SimulatorPage } from '../ui/pages/SimulatorPage';
+import { SlipPage } from '../ui/pages/SlipPage';
 import { TeamsPage } from '../ui/pages/TeamsPage';
 import { ErrorBoundary } from './ErrorBoundary';
-import { navigateTo, readRouteFromHash, routes, type RoutePath } from './routes';
+import { classicRoutes, navigateTo, readRouteFromHash, routes, type RoutePath } from './routes';
 import { useAppData } from './useAppData';
+import { useRealData } from './useRealData';
+import { useSlip } from './useSlip';
 
 const NAV_ICONS = {
   '/': Home,
@@ -30,11 +36,16 @@ const NAV_ICONS = {
   '/competicoes': Trophy,
   '/resultados': ClipboardList,
   '/definicoes': Settings,
+  '/analise': Activity,
+  '/boletim': Ticket,
 } as const satisfies Record<RoutePath, typeof Home>;
 
 export function App() {
   const controller = useAppData();
   const [route, setRoute] = useState<RoutePath>(readRouteFromHash);
+  const realEnabled = route === '/analise' || route === '/boletim';
+  const real = useRealData('eng.1', realEnabled);
+  const slip = useSlip(realEnabled ? real.data : null);
   const [simulateTeamId, setSimulateTeamId] = useState<string | undefined>();
   const [selectedMatch, setSelectedMatch] = useState<MatchResult | null>(null);
 
@@ -117,6 +128,34 @@ export function App() {
             <div className="hidden text-xs font-semibold uppercase tracking-widest text-muted lg:block">
               {routes.find((item) => item.path === route)?.label}
             </div>
+            <div className="flex items-center gap-1.5 lg:hidden">
+              <button
+                type="button"
+                onClick={() => go('/analise')}
+                aria-label="Análise Real"
+                aria-current={route === '/analise' ? 'page' : undefined}
+                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition ${
+                  route === '/analise'
+                    ? 'border-neon/40 bg-neon/12 text-neon'
+                    : 'border-line bg-panel/80 text-muted'
+                }`}
+              >
+                <Activity size={14} /> <span className="hidden sm:inline">Análise</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => go('/boletim')}
+                aria-label="Boletim Virtual"
+                aria-current={route === '/boletim' ? 'page' : undefined}
+                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition ${
+                  route === '/boletim'
+                    ? 'border-neon/40 bg-neon/12 text-neon'
+                    : 'border-line bg-panel/80 text-muted'
+                }`}
+              >
+                <Ticket size={14} /> <span className="hidden sm:inline">Boletim</span>
+              </button>
+            </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-neon/25 bg-neon/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-neon">
               <span className="h-1.5 w-1.5 rounded-full bg-neon" /> Offline
             </span>
@@ -148,6 +187,15 @@ export function App() {
                     <MatchesPage controller={controller} selectedMatch={selectedMatch} onSelectMatch={setSelectedMatch} />
                   )}
                   {route === '/definicoes' && <SettingsPage controller={controller} />}
+                  {route === '/analise' && (
+                    <RealAnalysisPage
+                      real={real}
+                      onAddSelection={slip.addSelection}
+                      slipCount={slip.draft.length}
+                      goToSlip={() => go('/boletim')}
+                    />
+                  )}
+                  {route === '/boletim' && <SlipPage slip={slip} goToAnalysis={() => go('/analise')} />}
                 </>
               )}
             </ErrorBoundary>
@@ -156,7 +204,7 @@ export function App() {
       </div>
 
       <nav aria-label="Navegação móvel" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-line bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
-        {routes.map((item) => {
+        {classicRoutes.map((item) => {
           const Icon = NAV_ICONS[item.path];
           const active = route === item.path;
           return (

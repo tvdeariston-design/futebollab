@@ -4,7 +4,9 @@ export type RoutePath =
   | '/simulador'
   | '/competicoes'
   | '/resultados'
-  | '/definicoes';
+  | '/definicoes'
+  | '/analise'
+  | '/boletim';
 
 export interface RouteDefinition {
   path: RoutePath;
@@ -19,7 +21,12 @@ export const routes: readonly RouteDefinition[] = [
   { path: '/competicoes', label: 'Competições', shortLabel: 'Ligas' },
   { path: '/resultados', label: 'Resultados', shortLabel: 'Jogos' },
   { path: '/definicoes', label: 'Definições', shortLabel: 'Defin.' },
+  { path: '/analise', label: 'Análise Real', shortLabel: 'Análise' },
+  { path: '/boletim', label: 'Boletim Virtual', shortLabel: 'Boletim' },
 ] as const;
+
+export const classicRoutes = routes.slice(0, 6);
+export const realDataRoutes = routes.slice(6);
 
 export function readRouteFromHash(): RoutePath {
   const raw = window.location.hash.replace(/^#/, '') || '/';

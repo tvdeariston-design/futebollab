@@ -2,11 +2,15 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { resetDatabase } from '../core/storage/db';
+import { clearRealCache } from '../core/realdata/cache';
+import { clearSlipsData } from '../core/storage/realStorage';
+import scoreboardFixture from '../core/realdata/fixtures/eng1-scoreboard.json';
+import standingsFixture from '../core/realdata/fixtures/eng1-standings.json';
 
 describe('FutebolLab — testes funcionais da interface', () => {
   beforeEach(async () => {
     window.location.hash = '#/';
-    await resetDatabase();
+    await Promise.all([resetDatabase(), clearRealCache(), clearSlipsData()]);
   });
 
   afterEach(() => {
@@ -91,5 +95,34 @@ describe('FutebolLab — testes funcionais da interface', () => {
 
     await waitFor(() => expect(screen.getByText('CAMPEÃO')).toBeInTheDocument());
     expect(screen.getAllByText('Jornada 1').length).toBeGreaterThan(0);
+  });
+
+  it('carrega análise real, adiciona mercados e guarda boletim virtual', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (input: unknown) => {
+      const url = String(input);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => (url.includes('standings') ? standingsFixture : scoreboardFixture),
+      };
+    }));
+    window.location.hash = '#/analise';
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Análise de Jogos Reais' })).toBeInTheDocument();
+    expect(await screen.findByText(/ESPN em direto/)).toBeInTheDocument();
+
+    fireEvent.click((await screen.findAllByRole('button', { name: /Ver probabilidades e mercados/ }))[0]!);
+    fireEvent.click(await screen.findByRole('button', { name: 'Adicionar Vitória da casa ao boletim' }));
+
+    expect(await screen.findByText('Boletim (1)')).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Boletim Virtual' })[0]!);
+    expect(await screen.findByRole('heading', { name: 'Boletim Virtual' })).toBeInTheDocument();
+    expect(screen.getByText('Boletim em edição (1)')).toBeInTheDocument();
+    expect(screen.getByText(/Conjunta ajustada/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Análise Premier League'), { target: { value: 'Boletim de Teste' } });
+    fireEvent.click(screen.getByRole('button', { name: /Guardar boletim virtual/ }));
+    expect(await screen.findByText('Boletim de Teste')).toBeInTheDocument();
+    expect(screen.getByText(/Avaliação com resultados reais/)).toBeInTheDocument();
   });
 });

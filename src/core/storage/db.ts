@@ -2,6 +2,8 @@ import Dexie, { type Table } from 'dexie';
 import { createSeedTeams } from '../simulation/defaults';
 import type { Competition, Fixture } from '../simulation/competition';
 import type { MatchResult, Team } from '../simulation/types';
+import type { PredictionRecord, SavedSlip } from '../slip/model';
+import { clearSlipsData, listPredictions, listSlips, savePredictions, saveSlip } from './realStorage';
 
 export interface BackupPayload {
   app: 'futebollab';
@@ -11,6 +13,8 @@ export interface BackupPayload {
   competitions: Competition[];
   fixtures: Fixture[];
   matches: MatchResult[];
+  slips?: SavedSlip[];
+  predictions?: PredictionRecord[];
 }
 
 class FutebolLabDatabase extends Dexie {
@@ -148,12 +152,14 @@ export async function deleteMatch(matchId: string): Promise<void> {
 }
 
 export async function exportBackup(): Promise<string> {
-  const data = await readAll();
+  const [data, slips, predictions] = await Promise.all([readAll(), listSlips(), listPredictions()]);
   const payload: BackupPayload = {
     app: 'futebollab',
     version: 1,
     exportedAt: new Date().toISOString(),
     ...data,
+    slips,
+    predictions,
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -213,6 +219,12 @@ export function parseBackup(raw: string): BackupPayload {
       throw new Error('Backup do FutebolLab inválido: jogos malformados.');
     }
   }
+  const slips = parsed.slips === undefined
+    ? undefined
+    : assertEntities<SavedSlip>(parsed.slips, ['id', 'name', 'createdAt', 'selections', 'jointAdjusted', 'status'], 'boletins');
+  const predictions = parsed.predictions === undefined
+    ? undefined
+    : assertEntities<PredictionRecord>(parsed.predictions, ['id', 'slipId', 'matchId', 'marketId', 'probability', 'resolved'], 'previsões');
   return {
     app: 'futebollab',
     version: 1,
@@ -221,6 +233,8 @@ export function parseBackup(raw: string): BackupPayload {
     competitions,
     fixtures,
     matches,
+    ...(slips ? { slips } : {}),
+    ...(predictions ? { predictions } : {}),
   };
 }
 
@@ -238,6 +252,9 @@ export async function importBackup(raw: string): Promise<AppData> {
     if (payload.fixtures.length > 0) await db.fixtures.bulkAdd(payload.fixtures);
     if (payload.matches.length > 0) await db.matches.bulkAdd(payload.matches);
   });
+  await clearSlipsData();
+  if (payload.slips?.length) await Promise.all(payload.slips.map((slip) => saveSlip(slip)));
+  if (payload.predictions?.length) await savePredictions(payload.predictions);
   return readAll();
 }
 
@@ -251,5 +268,6 @@ export async function resetDatabase(): Promise<AppData> {
     ]);
     await db.teams.bulkAdd(createSeedTeams());
   });
+  await clearSlipsData();
   return readAll();
 }
