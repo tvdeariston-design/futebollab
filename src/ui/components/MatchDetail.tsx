@@ -1,4 +1,5 @@
 import { Trash2 } from 'lucide-react';
+import { matchClockText } from '../../core/simulation/engine';
 import type { MatchResult, Team } from '../../core/simulation/types';
 import { EventTimeline } from './EventTimeline';
 import { Pitch } from './Pitch';
@@ -20,12 +21,14 @@ export function MatchDetail({
   const home = teams.find((team) => team.id === match?.homeTeamId);
   const away = teams.find((team) => team.id === match?.awayTeamId);
   const lastShot = [...(match?.events ?? [])].reverse().find((event) => event.pitchX !== undefined && event.pitchY !== undefined);
+  const lastEvent = match?.events.at(-1);
+  const clock = matchClockText(lastEvent?.minute ?? 90, lastEvent?.addedTime);
 
   return (
     <Modal open={Boolean(match)} title="Detalhe do jogo" onClose={onClose} wide>
       {match && (
         <div className="flex flex-col gap-5">
-          <Scoreboard home={home} away={away} match={match} clock="90'" />
+          <Scoreboard home={home} away={away} match={match} clock={clock} />
           <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr]">
             <div className="flex flex-col gap-5">
               <Pitch home={home} away={away} lastEvent={lastShot} possessionHome={match.stats.home.possession} />

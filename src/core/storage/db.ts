@@ -70,16 +70,28 @@ export async function deleteTeam(teamId: string): Promise<void> {
   await db.transaction('rw', db.teams, db.competitions, db.fixtures, async () => {
     await db.teams.delete(teamId);
     const competitions = await db.competitions.toArray();
+    const removedCompetitions: string[] = [];
     for (const competition of competitions) {
       if (!competition.teamIds.includes(teamId)) continue;
-      await db.competitions.put({
-        ...competition,
-        teamIds: competition.teamIds.filter((id) => id !== teamId),
-      });
+      const teamIds = competition.teamIds.filter((id) => id !== teamId);
+      if (teamIds.length < 2) {
+        await db.competitions.delete(competition.id);
+        removedCompetitions.push(competition.id);
+      } else {
+        await db.competitions.put({
+          ...competition,
+          teamIds,
+          championTeamId: competition.championTeamId === teamId ? undefined : competition.championTeamId,
+        });
+      }
     }
     const fixtures = await db.fixtures.toArray();
     for (const fixture of fixtures) {
-      if (fixture.homeTeamId === teamId || fixture.awayTeamId === teamId) {
+      if (
+        fixture.homeTeamId === teamId ||
+        fixture.awayTeamId === teamId ||
+        removedCompetitions.includes(fixture.competitionId)
+      ) {
         await db.fixtures.delete(fixture.id);
       }
     }
@@ -146,6 +158,20 @@ export async function exportBackup(): Promise<string> {
   return JSON.stringify(payload, null, 2);
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function assertEntities<T>(value: unknown, fields: readonly string[], label: string): T[] {
+  if (!Array.isArray(value)) throw new Error('Backup do FutebolLab inválido ou incompatível.');
+  for (const item of value) {
+    if (!isRecord(item) || fields.some((field) => item[field] === undefined)) {
+      throw new Error(`Backup do FutebolLab inválido: ${label} malformado.`);
+    }
+  }
+  return value as T[];
+}
+
 export function parseBackup(raw: string): BackupPayload {
   let parsed: unknown;
   try {
@@ -153,18 +179,49 @@ export function parseBackup(raw: string): BackupPayload {
   } catch {
     throw new Error('Ficheiro JSON inválido.');
   }
-  if (
-    typeof parsed !== 'object' ||
-    parsed === null ||
-    (parsed as Partial<BackupPayload>).app !== 'futebollab' ||
-    !Array.isArray((parsed as Partial<BackupPayload>).teams) ||
-    !Array.isArray((parsed as Partial<BackupPayload>).competitions) ||
-    !Array.isArray((parsed as Partial<BackupPayload>).fixtures) ||
-    !Array.isArray((parsed as Partial<BackupPayload>).matches)
-  ) {
+  if (!isRecord(parsed) || parsed.app !== 'futebollab') {
     throw new Error('Backup do FutebolLab inválido ou incompatível.');
   }
-  return parsed as BackupPayload;
+  const teams = assertEntities<Team>(parsed.teams, ['id', 'name', 'shortName', 'attributes', 'players'], 'equipas');
+  const competitions = assertEntities<Competition>(
+    parsed.competitions,
+    ['id', 'name', 'format', 'teamIds', 'status'],
+    'competições',
+  );
+  const fixtures = assertEntities<Fixture>(
+    parsed.fixtures,
+    ['id', 'competitionId', 'round', 'stage', 'played'],
+    'calendário',
+  );
+  const matches = assertEntities<MatchResult>(
+    parsed.matches,
+    ['id', 'homeTeamId', 'awayTeamId', 'homeScore', 'awayScore', 'playedAt', 'events'],
+    'jogos',
+  );
+  for (const team of teams) {
+    if (!isRecord(team.attributes) || !Array.isArray(team.players)) {
+      throw new Error('Backup do FutebolLab inválido: equipas malformadas.');
+    }
+  }
+  for (const competition of competitions) {
+    if (!Array.isArray(competition.teamIds)) {
+      throw new Error('Backup do FutebolLab inválido: competições malformadas.');
+    }
+  }
+  for (const match of matches) {
+    if (!Array.isArray(match.events)) {
+      throw new Error('Backup do FutebolLab inválido: jogos malformados.');
+    }
+  }
+  return {
+    app: 'futebollab',
+    version: 1,
+    exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : new Date().toISOString(),
+    teams,
+    competitions,
+    fixtures,
+    matches,
+  };
 }
 
 export async function importBackup(raw: string): Promise<AppData> {

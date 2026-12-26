@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarDays, Check, ChevronRight, Plus, Trash2, Trophy } from 'lucide-react';
+import { CalendarDays, Check, ChevronRight, Loader2, Plus, Trash2, Trophy } from 'lucide-react';
 import {
   calculateStandings,
   generateCupBracket,
@@ -34,6 +34,7 @@ export function CompetitionsPage({ controller }: { controller: AppController }) 
   const [legs, setLegs] = useState<1 | 2>(2);
   const [pickedTeams, setPickedTeams] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const teamById = useMemo(() => new Map(data.teams.map((team) => [team.id, team])), [data.teams]);
   const competition = data.competitions.find((item) => item.id === selectedId) ?? data.competitions[0];
@@ -88,21 +89,24 @@ export function CompetitionsPage({ controller }: { controller: AppController }) 
   };
 
   const simulateFixtures = async (targets: Fixture[]) => {
-    if (!competition) return;
-    const playable = targets.filter(
-      (fixture) => !fixture.played && !fixture.autoAdvance && fixture.homeTeamId && fixture.awayTeamId,
-    );
-    if (playable.length === 0) return;
-
+    if (!competition || busy) return;
+    const allowed = new Set(targets.map((fixture) => fixture.id));
+    setBusy(true);
     let currentFixtures = fixtures.map((fixture) => ({ ...fixture }));
     const newMatches: MatchResult[] = [];
 
-    for (const target of playable) {
-      const live = currentFixtures.find((fixture) => fixture.id === target.id);
-      if (!live || live.played || !live.homeTeamId || !live.awayTeamId) continue;
+    for (let step = 0; step < currentFixtures.length; step += 1) {
+      const live = currentFixtures.find(
+        (fixture) =>
+          allowed.has(fixture.id) &&
+          !fixture.played &&
+          fixture.homeTeamId !== null &&
+          fixture.awayTeamId !== null,
+      );
+      if (!live || !live.homeTeamId || !live.awayTeamId) break;
       const home: Team | undefined = teamById.get(live.homeTeamId);
       const away: Team | undefined = teamById.get(live.awayTeamId);
-      if (!home || !away) continue;
+      if (!home || !away) break;
 
       const result =
         competition.format === 'league'
@@ -140,7 +144,9 @@ export function CompetitionsPage({ controller }: { controller: AppController }) 
 
     let championTeamId = competition.championTeamId;
     let status: Competition['status'] = competition.status;
-    const realFixtures = currentFixtures.filter((fixture) => !fixture.autoAdvance);
+    const realFixtures = currentFixtures.filter(
+      (fixture) => fixture.homeTeamId !== null && fixture.awayTeamId !== null,
+    );
     if (realFixtures.every((fixture) => fixture.played)) {
       if (competition.format === 'league') {
         championTeamId = calculateStandings(competition.teamIds, currentFixtures)[0]?.teamId;
@@ -151,17 +157,26 @@ export function CompetitionsPage({ controller }: { controller: AppController }) 
       status = 'finished';
     }
 
-    await actions.recordCompetitionProgress(newMatches, currentFixtures, {
-      ...competition,
-      championTeamId,
-      status,
-    });
+    try {
+      await actions.recordCompetitionProgress(newMatches, currentFixtures, {
+        ...competition,
+        championTeamId,
+        status,
+      });
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const nextRound = useMemo(() => {
-    const pending = fixtures.filter((fixture) => !fixture.played && !fixture.autoAdvance);
-    return pending.length > 0 ? Math.min(...pending.map((fixture) => fixture.round)) : null;
-  }, [fixtures]);
+  const playableFixtures = useMemo(
+    () => fixtures.filter((fixture) => !fixture.played && fixture.homeTeamId !== null && fixture.awayTeamId !== null),
+    [fixtures],
+  );
+  const realFixtures = useMemo(
+    () => fixtures.filter((fixture) => fixture.homeTeamId !== null && fixture.awayTeamId !== null),
+    [fixtures],
+  );
+  const nextRound = playableFixtures.length > 0 ? Math.min(...playableFixtures.map((fixture) => fixture.round)) : null;
 
   const rounds = useMemo(() => [...new Set(fixtures.map((fixture) => fixture.round))].sort((a, b) => a - b), [fixtures]);
   const champion = competition?.championTeamId ? teamById.get(competition.championTeamId) : undefined;
@@ -222,16 +237,16 @@ export function CompetitionsPage({ controller }: { controller: AppController }) 
               <h2 className="text-base font-bold text-white">{competition.name}</h2>
               <Badge tone="neon">{FORMAT_LABELS[competition.format]}</Badge>
               <Badge>{competition.teamIds.length} equipas</Badge>
-              <Badge>{fixtures.filter((fixture) => fixture.played && !fixture.autoAdvance).length}/{fixtures.filter((fixture) => !fixture.autoAdvance).length} jogos</Badge>
+              <Badge>{realFixtures.filter((fixture) => fixture.played).length}/{realFixtures.length} jogos</Badge>
             </div>
             <div className="flex flex-wrap gap-2">
               {nextRound !== null && (
-                <Button size="sm" onClick={() => simulateFixtures(fixtures.filter((fixture) => fixture.round === nextRound))}>
-                  <ChevronRight size={15} /> Simular fase {nextRound}
+                <Button size="sm" disabled={busy} onClick={() => simulateFixtures(playableFixtures.filter((fixture) => fixture.round === nextRound))}>
+                  {busy ? <Loader2 size={15} className="animate-spin" /> : <ChevronRight size={15} />} Simular fase {nextRound}
                 </Button>
               )}
               {nextRound !== null && (
-                <Button size="sm" variant="secondary" onClick={() => simulateFixtures(fixtures)}>
+                <Button size="sm" variant="secondary" disabled={busy} onClick={() => simulateFixtures(fixtures)}>
                   Simular tudo
                 </Button>
               )}
@@ -258,7 +273,7 @@ export function CompetitionsPage({ controller }: { controller: AppController }) 
                 <Card key={round} className="p-4">
                   <div className="mb-3 flex items-center justify-between">
                     <h3 className="text-sm font-bold text-neon">{fixtures.find((fixture) => fixture.round === round)?.stage ?? `Fase ${round}`}</h3>
-                    <Button size="sm" variant="ghost" disabled={!fixtures.some((f) => f.round === round && !f.played && !f.autoAdvance)} onClick={() => simulateFixtures(fixtures.filter((f) => f.round === round))}>
+                    <Button size="sm" variant="ghost" disabled={busy || !playableFixtures.some((f) => f.round === round)} onClick={() => simulateFixtures(fixtures.filter((f) => f.round === round))}>
                       Simular
                     </Button>
                   </div>
@@ -274,9 +289,11 @@ export function CompetitionsPage({ controller }: { controller: AppController }) 
                             <span className="truncate">{home?.shortName ?? 'A determinar'}</span>
                           </span>
                           <span className="rounded-lg bg-panel-2 px-2 py-1 font-black tabular-nums text-white">
-                            {fixture.played && !fixture.autoAdvance
+                            {fixture.played && fixture.homeTeamId && fixture.awayTeamId
                               ? `${fixture.homeScore ?? 0} - ${fixture.awayScore ?? 0}`
-                              : 'vs'}
+                              : fixture.played
+                                ? 'BYE'
+                                : 'vs'}
                           </span>
                           <span className={`flex min-w-0 flex-1 items-center justify-end gap-2 ${winner === fixture.awayTeamId ? 'font-bold text-white' : 'text-slate-300'}`}>
                             <span className="truncate">{away?.shortName ?? 'A determinar'}</span>
@@ -285,7 +302,7 @@ export function CompetitionsPage({ controller }: { controller: AppController }) 
                           {fixture.homePenalties !== undefined && fixture.awayPenalties !== undefined && (
                             <span className="text-[10px] text-amber-300">({fixture.homePenalties}-{fixture.awayPenalties})</span>
                           )}
-                          {fixture.autoAdvance && <Check size={13} className="text-neon" />}
+                          {fixture.played && !fixture.awayTeamId && <Check size={13} className="text-neon" />}
                         </div>
                       );
                     })}
@@ -308,8 +325,8 @@ export function CompetitionsPage({ controller }: { controller: AppController }) 
                       {fixtures.find((fixture) => fixture.round === round)?.stage ?? `Jornada ${round}`}
                     </h3>
                     <span className="text-[11px] text-muted">
-                      {fixtures.filter((fixture) => fixture.round === round && fixture.played && !fixture.autoAdvance).length}/
-                      {fixtures.filter((fixture) => fixture.round === round && !fixture.autoAdvance).length} jogos
+                      {realFixtures.filter((fixture) => fixture.round === round && fixture.played).length}/
+                      {realFixtures.filter((fixture) => fixture.round === round).length} jogos
                     </span>
                   </div>
                   <div className="grid gap-2 md:grid-cols-2">
@@ -322,7 +339,7 @@ export function CompetitionsPage({ controller }: { controller: AppController }) 
                           <span className="min-w-0 flex-1 truncate text-right font-semibold text-slate-100">{home?.shortName ?? '—'}</span>
                           <button
                             type="button"
-                            disabled={fixture.played || !home || !away}
+                            disabled={busy || fixture.played || !home || !away}
                             onClick={() => simulateFixtures([fixture])}
                             className="min-w-[54px] rounded-lg border border-neon/30 bg-neon/10 px-2 py-1 text-center font-black tabular-nums text-white transition enabled:hover:bg-neon/20 disabled:cursor-default disabled:opacity-100"
                             title={fixture.played ? 'Jogo concluído' : 'Simular este jogo'}

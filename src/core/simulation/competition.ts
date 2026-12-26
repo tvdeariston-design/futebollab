@@ -28,7 +28,6 @@ export interface Fixture {
   homePenalties?: number;
   awayPenalties?: number;
   played: boolean;
-  autoAdvance?: boolean;
 }
 
 export interface StandingRow {
@@ -102,68 +101,34 @@ function cupStageName(teamCount: number): string {
 
 export function generateCupBracket(teamIds: readonly string[], competitionId = ''): Fixture[] {
   if (teamIds.length < 2) return [];
-  let slots = teamIds.length;
   let size = 1;
-  while (size < slots) size *= 2;
+  while (size < teamIds.length) size *= 2;
 
-  const seeded = [...teamIds];
-  let byes = size - seeded.length;
-  const firstRoundEntries: (string | null)[] = [];
-  let cursor = 0;
-  for (let i = 0; i < size; i += 1) {
-    if (i % 2 === 0 && byes > 0) {
-      firstRoundEntries.push(seeded[cursor++] ?? null);
-      byes -= 1;
-    } else {
-      firstRoundEntries.push(seeded[cursor++] ?? null);
-    }
-  }
+  const realMatches = teamIds.length - size / 2;
+  const entries: (string | null)[] = Array<string | null>(size).fill(null);
+  for (let i = 0; i < realMatches * 2; i += 1) entries[i] = teamIds[i]!;
+  let cursor = realMatches * 2;
+  for (let i = realMatches * 2; i < size; i += 2) entries[i] = teamIds[cursor++] ?? null;
 
   const fixtures: Fixture[] = [];
   let round = 1;
-  let current = firstRoundEntries;
+  let current = entries;
 
   while (current.length > 1) {
     const next: (string | null)[] = [];
     for (let i = 0; i < current.length; i += 2) {
       const homeTeamId = current[i] ?? null;
       const awayTeamId = current[i + 1] ?? null;
-      if (homeTeamId && awayTeamId) {
-        fixtures.push({
-          id: `cup-r${round}-m${i / 2}`,
-          competitionId,
-          round,
-          stage: cupStageName(current.length),
-          homeTeamId,
-          awayTeamId,
-          played: false,
-        });
-        next.push(null);
-      } else if (homeTeamId || awayTeamId) {
-        const advancing = homeTeamId ?? awayTeamId;
-        next.push(advancing);
-        fixtures.push({
-          id: `cup-r${round}-bye-${i / 2}`,
-          competitionId,
-          round,
-          stage: cupStageName(current.length),
-          homeTeamId: advancing,
-          awayTeamId: null,
-          played: true,
-          autoAdvance: true,
-        });
-      } else {
-        fixtures.push({
-          id: `cup-r${round}-m${i / 2}`,
-          competitionId,
-          round,
-          stage: cupStageName(current.length),
-          homeTeamId: null,
-          awayTeamId: null,
-          played: false,
-        });
-        next.push(null);
-      }
+      fixtures.push({
+        id: `cup-r${round}-m${i / 2}`,
+        competitionId,
+        round,
+        stage: cupStageName(current.length),
+        homeTeamId,
+        awayTeamId,
+        played: homeTeamId !== null && awayTeamId === null,
+      });
+      next.push(null);
     }
     current = next;
     round += 1;
@@ -256,19 +221,17 @@ export function propagateCupWinners(fixtures: Fixture[]): Fixture[] {
 
   for (let index = 0; index < rounds.length - 1; index += 1) {
     const currentRound = updated.filter((fixture) => fixture.round === rounds[index]);
+    if (currentRound.some((fixture) => !fixture.played)) return updated;
+    const winners = currentRound.map((fixture) =>
+      fixture.homeTeamId && fixture.awayTeamId
+        ? getFixtureWinner(fixture)
+        : fixture.homeTeamId ?? fixture.awayTeamId,
+    );
     const nextRound = updated.filter((fixture) => fixture.round === rounds[index + 1]);
-    const winners: (string | null)[] = [];
-
-    for (const fixture of currentRound) {
-      if (!fixture.played) return updated;
-      winners.push(fixture.homeTeamId && fixture.awayTeamId ? getFixtureWinner(fixture) : fixture.homeTeamId);
-    }
-
-    let winnerIndex = 0;
-    for (const fixture of nextRound) {
-      if (fixture.homeTeamId === null) fixture.homeTeamId = winners[winnerIndex++] ?? null;
-      if (fixture.awayTeamId === null) fixture.awayTeamId = winners[winnerIndex++] ?? null;
-    }
+    nextRound.forEach((fixture, slot) => {
+      fixture.homeTeamId = winners[slot * 2] ?? null;
+      fixture.awayTeamId = winners[slot * 2 + 1] ?? null;
+    });
   }
 
   return updated;

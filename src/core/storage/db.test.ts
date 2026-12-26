@@ -110,5 +110,49 @@ describe('armazenamento persistente', () => {
     expect((await readAll()).matches).toHaveLength(1);
     expect(() => parseBackup('{"app":"outro"}')).toThrow();
     expect(() => parseBackup('invalid')).toThrow();
+    expect(() => parseBackup('{"app":"futebollab","teams":[{}],"competitions":[],"fixtures":[],"matches":[]}')).toThrow();
+    const malformed = JSON.parse(backup) as Record<string, unknown>;
+    malformed.matches = [{}];
+    await expect(importBackup(JSON.stringify(malformed))).rejects.toThrow();
+    expect((await readAll()).matches).toHaveLength(1);
+  });
+
+  it('limpa campeão e competições inválidas ao eliminar equipa', async () => {
+    const teams = (await ensureSeeded()).teams;
+    const competition: Competition = {
+      id: 'comp-champion',
+      name: 'Liga Campeã',
+      format: 'league',
+      teamIds: teams.slice(0, 2).map((team) => team.id),
+      legs: 1,
+      createdAt: new Date().toISOString(),
+      status: 'finished',
+      championTeamId: teams[0]!.id,
+    };
+    const fixtures = generateRoundRobin(competition.teamIds, 1).map((fixture) => ({ ...fixture, competitionId: competition.id }));
+    await createCompetitionWithFixtures(competition, fixtures);
+    await deleteTeam(teams[0]!.id);
+    const data = await readAll();
+    expect(data.competitions).toHaveLength(0);
+    expect(data.fixtures).toHaveLength(0);
+  });
+
+  it('mantém jogadores personalizados e IDs únicos entre equipas homónimas', () => {
+    const draft = {
+      name: 'Clube Igual',
+      shortName: 'IGU',
+      primaryColor: '#39ff88',
+      secondaryColor: '#000000',
+      stadium: 'Arena',
+      attributes: { attack: 70, defense: 70, midfield: 70, speed: 70, finishing: 70, organization: 70, form: 55 },
+      formation: '4-3-3' as const,
+      tactic: 'equilibrado' as const,
+    };
+    const custom = [{ id: 'custom-1', name: 'Estrela', position: 'AVA' as const, number: 9, rating: 91, pace: 88, finishing: 92 }];
+    const first = createTeam(draft, 'team-a');
+    const second = createTeam({ ...draft, players: custom }, 'team-b');
+    expect(second.players).toHaveLength(1);
+    expect(second.players[0]?.name).toBe('Estrela');
+    expect(new Set([...first.players, ...second.players].map((player) => player.id)).size).toBe(first.players.length + second.players.length);
   });
 });

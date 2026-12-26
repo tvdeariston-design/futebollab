@@ -76,7 +76,9 @@ export function createTeam(draft: TeamDraft, id = uid('team')): Team {
     },
     formation: draft.formation,
     tactic: draft.tactic,
-    players: draft.players ?? generateSquad(draft.shortName || draft.name, level, draft.name.length),
+    players: (draft.players ?? generateSquad(draft.shortName || draft.name, level, draft.name.length)).map(
+      (player, index) => ({ ...player, id: `${id}-p${index + 1}` }),
+    ),
     createdAt: now,
     updatedAt: now,
   };

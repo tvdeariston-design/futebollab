@@ -27,7 +27,7 @@ describe('FutebolLab — testes funcionais da interface', () => {
   it('permite criar, editar e eliminar uma equipa', async () => {
     render(<App />);
     fireEvent.click((await screen.findAllByRole('button', { name: 'Equipas' }))[0]!);
-    fireEvent.click(screen.getByRole('button', { name: /Nova equipa/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Nova equipa/ }));
 
     const dialog = screen.getByRole('dialog');
     fireEvent.change(within(dialog).getByPlaceholderText('Ex.: Atlético Neón'), { target: { value: 'Clube Teste' } });
@@ -40,6 +40,27 @@ describe('FutebolLab — testes funcionais da interface', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     fireEvent.click(within(card).getByRole('button', { name: /Eliminar Clube Teste/ }));
     await waitFor(() => expect(screen.queryByText('Clube Teste')).not.toBeInTheDocument());
+  });
+
+  it('preserva jogadores personalizados ao criar uma nova equipa', async () => {
+    render(<App />);
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Equipas' }))[0]!);
+    fireEvent.click(await screen.findByRole('button', { name: /Nova equipa/ }));
+
+    const dialog = screen.getByRole('dialog');
+    fireEvent.change(within(dialog).getByPlaceholderText('Ex.: Atlético Neón'), { target: { value: 'Clube Plantel' } });
+    fireEvent.change(within(dialog).getByPlaceholderText('NEO'), { target: { value: 'CPL' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: /Plantel/ }));
+    const nameInput = within(dialog).getAllByDisplayValue(/^[A-Z][a-z]+ [A-Z][a-z]+$/)[0]!;
+    fireEvent.change(nameInput, { target: { value: 'Estrela Máxima' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: /Guardar equipa/ }));
+
+    expect(await screen.findByText('Clube Plantel')).toBeInTheDocument();
+    const card = screen.getByText('Clube Plantel').closest('section')!;
+    fireEvent.click(within(card).getByRole('button', { name: 'Editar' }));
+    const editDialog = screen.getByRole('dialog');
+    fireEvent.click(within(editDialog).getByRole('button', { name: /Plantel/ }));
+    expect(within(editDialog).getByDisplayValue('Estrela Máxima')).toBeInTheDocument();
   });
 
   it('simula um jogo completo e guarda o resultado', async () => {

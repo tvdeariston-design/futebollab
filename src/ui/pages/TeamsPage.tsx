@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Edit3, Gamepad2, Pencil, Plus, Trash2, Users } from 'lucide-react';
 import { ATTRIBUTE_KEYS, ATTRIBUTE_LABELS, FORMATION_LABELS, TACTIC_LABELS, type Formation, type Player, type Position, type Tactic, type Team, type TeamAttributes } from '../../core/simulation/types';
-import { createDefaultDraft, createTeam, uid, type TeamDraft } from '../../core/simulation/defaults';
+import { createDefaultDraft, createTeam, generateSquad, uid, type TeamDraft } from '../../core/simulation/defaults';
 import { Badge, Button, Card, EmptyState, Field, inputClass, Modal } from '../components/Primitives';
 import { TeamCrest } from '../components/TeamCrest';
 import type { AppController } from '../../app/useAppData';
@@ -36,8 +36,12 @@ export function TeamsPage({
   const [error, setError] = useState<string | null>(null);
 
   const openCreate = () => {
+    const base = createDefaultDraft();
     setEditing(null);
-    setDraft(createDefaultDraft());
+    setDraft({
+      ...base,
+      players: generateSquad('novo', 70, 0).map((player) => ({ ...player, id: uid('player') })),
+    });
     setTab('clube');
     setError(null);
     setOpen(true);
