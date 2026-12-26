@@ -72,10 +72,10 @@ export function DashboardPage({
               Cria equipas, desenha táticas, organiza ligas e taças e simula cada minuto com estatísticas, xG e cronologia realista.
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">
-              <Button onClick={() => navigate('/simulador')}>
+              <Button onClick={() => navigate('/desempenho')}>
                 <Gamepad2 size={17} /> Simular jogo
               </Button>
-              <Button variant="secondary" onClick={() => navigate('/competicoes')}>
+              <Button variant="secondary" onClick={() => navigate('/definicoes')}>
                 <Plus size={17} /> Criar competição
               </Button>
             </div>
@@ -104,7 +104,7 @@ export function DashboardPage({
             <h2 className="flex items-center gap-2 text-base font-bold text-white">
               <Flame size={18} className="text-neon" /> Últimos resultados
             </h2>
-            <button type="button" onClick={() => navigate('/resultados')} className="inline-flex items-center gap-1 text-xs font-semibold text-neon hover:underline">
+            <button type="button" onClick={() => navigate('/historico')} className="inline-flex items-center gap-1 text-xs font-semibold text-neon hover:underline">
               Ver todos <ChevronRight size={14} />
             </button>
           </div>
@@ -112,7 +112,7 @@ export function DashboardPage({
             <EmptyState
               title="Ainda sem jogos"
               description="Simula o primeiro encontro para ver resultados, xG e estatísticas."
-              action={<Button size="sm" onClick={() => navigate('/simulador')}>Ir ao simulador</Button>}
+              action={<Button size="sm" onClick={() => navigate('/desempenho')}>Ir ao simulador</Button>}
             />
           ) : (
             <div className="flex flex-col gap-2">
@@ -170,7 +170,7 @@ export function DashboardPage({
               <h2 className="flex items-center gap-2 text-base font-bold text-white">
                 <Trophy size={18} className="text-neon" /> {activeCompetition.name}
               </h2>
-              <button type="button" onClick={() => navigate('/competicoes')} className="text-xs font-semibold text-neon hover:underline">
+              <button type="button" onClick={() => navigate('/definicoes')} className="text-xs font-semibold text-neon hover:underline">
                 Gerir
               </button>
             </div>
