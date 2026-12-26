@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { AlertTriangle, Clock3, Radio, RefreshCw, Search, Signal, Wifi } from 'lucide-react';
 import { useLiveData } from '../../app/useLiveData';
 import { Badge, Button, Card, EmptyState } from '../components/Primitives';
+import { WatchLiveButton } from '../components/WatchLiveButton';
 
 function fmtDate(v: string | null | undefined) {
   if (!v) return '—';
@@ -173,8 +174,11 @@ export function LiveCenterPage() {
                   <div className="flex min-w-0 flex-1 items-center justify-end gap-2"><span className="truncate text-sm font-semibold text-white text-right">{m.away.shortName || m.away.name}</span>{crest(m.away.logo,m.away.name)}</div>
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-3 text-[10px] text-[#708195]">
-                  <span className="inline-flex items-center gap-1"><Clock3 size={11} />{m.status === 'pre' ? fmtDate(m.date) : (m.statusDetail || (m.status === 'post' ? 'Final' : 'Live'))}</span>
-                  <span className="truncate">{m.venue || m.leagueShortName}</span>
+                  <span className="inline-flex items-center gap-1 min-w-0 truncate"><Clock3 size={11} className="shrink-0" /><span className="truncate">{m.status === 'pre' ? fmtDate(m.date) : (m.statusDetail || (m.status === 'post' ? 'Final' : 'Live'))}</span></span>
+                  <span className="truncate hidden sm:inline">{m.venue || m.leagueShortName}</span>
+                </div>
+                <div className="mt-3 flex justify-end">
+                  <WatchLiveButton match={{ id: m.id, home: m.home.name, away: m.away.name, league: m.leagueName, country: m.leagueCountry, kickoff: m.date }} />
                 </div>
               </div>
             );

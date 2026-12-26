@@ -20,6 +20,7 @@ import type { RealMatch } from '../../core/realdata/types';
 import type { SlipSelection } from '../../core/slip/model';
 import type { useRealData } from '../../app/useRealData';
 import { Badge, Button, Card, EmptyState } from '../components/Primitives';
+import { WatchLiveButton } from '../components/WatchLiveButton';
 
 type StatusFilter = 'pre' | 'in' | 'post';
 
@@ -319,7 +320,7 @@ export function RealAnalysisPage({
                       ))}
                     </div>
                   )}
-                  <div className="mt-3 flex items-center justify-between gap-2">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => setExpandedMatch(open ? null : match.id)}
@@ -328,7 +329,10 @@ export function RealAnalysisPage({
                       {open ? 'Ocultar mercados' : analysis ? 'Ver probabilidades e mercados' : 'Ver detalhes'}
                       {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                     </button>
-                    {match.status === 'in' && <Badge tone="red">AO VIVO {match.clock}</Badge>}
+                    <div className="flex items-center gap-2">
+                      {match.status === 'in' && <Badge tone="red">AO VIVO {match.clock}</Badge>}
+                      <WatchLiveButton match={{ id: match.id, home: match.home.name, away: match.away.name, league: match.leagueName, kickoff: match.date }} />
+                    </div>
                   </div>
                 </div>
 
