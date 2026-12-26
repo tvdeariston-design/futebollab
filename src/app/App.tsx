@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { DashboardPage } from '../ui/pages/DashboardPage';
+import { LiveCenterPage } from '../ui/pages/LiveCenterPage';
 import { RealAnalysisPage } from '../ui/pages/RealAnalysisPage';
 import { SlipPage } from '../ui/pages/SlipPage';
 import { SettingsPage } from '../ui/pages/SettingsPage';
@@ -10,10 +11,11 @@ import { useAppData } from './useAppData';
 import { useRealData } from './useRealData';
 import { useSlip } from './useSlip';
 import { readRouteFromHash, navigateTo, routes, type RoutePath } from './routes';
-import { Activity, BarChart3, History, LayoutDashboard, Settings2, Ticket, Tv } from 'lucide-react';
+import { Activity, BarChart3, History, LayoutDashboard, Radio, Settings2, Ticket, Tv } from 'lucide-react';
 
 const ICONS: Record<RoutePath, any> = {
   '/': LayoutDashboard,
+  '/live': Radio,
   '/analise': Activity,
   '/boletim': Ticket,
   '/historico': History,
@@ -148,6 +150,7 @@ export function App() {
               ) : (
                 <>
                   {route === '/' && <DashboardPage data={controller.data} navigate={go} onOpenMatch={() => {}} />}
+                  {route === '/live' && <LiveCenterPage />}
                   {route === '/analise' && <RealAnalysisPage real={real} onAddSelection={slip.addSelection} slipCount={slip.draft.length} goToSlip={() => go('/boletim')} />}
                   {route === '/boletim' && <SlipPage slip={slip} goToAnalysis={() => go('/analise')} />}
                   {route === '/historico' && <HistoricalPage controller={controller} />}

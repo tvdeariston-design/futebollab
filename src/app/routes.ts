@@ -1,5 +1,6 @@
 export type RoutePath =
   | '/'
+  | '/live'
   | '/analise'
   | '/boletim'
   | '/historico'
@@ -15,6 +16,7 @@ export interface RouteDefinition {
 
 export const routes: readonly RouteDefinition[] = [
   { path: '/', label: 'Início', shortLabel: 'Início' },
+  { path: '/live', label: 'LIVE Center', shortLabel: 'LIVE' },
   { path: '/analise', label: 'Análise', shortLabel: 'Probabilidades' },
   { path: '/boletim', label: 'Boletim Virtual', shortLabel: 'Previsões' },
   { path: '/historico', label: 'Histórico', shortLabel: 'Histórico' },
