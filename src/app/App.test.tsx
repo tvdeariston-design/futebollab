@@ -20,7 +20,7 @@ describe('FutebolLab — testes funcionais da interface', () => {
 
   it('carrega o dashboard e navega entre páginas', async () => {
     render(<App />);
-    expect(await screen.findByText('Centro de controlo')).toBeInTheDocument();
+    expect(await screen.findByText('O jogo.')).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Análise' })[0]!);
     expect(await screen.findByRole('heading', { name: 'Análise de Jogos Reais' })).toBeInTheDocument();
@@ -29,13 +29,13 @@ describe('FutebolLab — testes funcionais da interface', () => {
     expect(await screen.findByRole('heading', { name: 'Boletim Virtual' })).toBeInTheDocument();
 
     fireEvent.click((await screen.findAllByRole('button', { name: 'Histórico' }))[0]!);
-    expect(await screen.findByText('Histórico de Jogos')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Histórico de/i })).toBeInTheDocument();
 
     fireEvent.click((await screen.findAllByRole('button', { name: 'Desempenho' }))[0]!);
-    expect(await screen.findByText('DESEMPENHO ESTATÍSTICO')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /DESEMPENHO/i })).toBeInTheDocument();
 
     fireEvent.click((await screen.findAllByRole('button', { name: 'Definições' }))[0]!);
-    expect(screen.getByRole('heading', { name: 'Definições' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Definições/i })).toBeInTheDocument();
   });
 
   it('carrega análise real, adiciona mercados e guarda boletim virtual', async () => {

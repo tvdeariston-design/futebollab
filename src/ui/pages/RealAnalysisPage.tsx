@@ -109,26 +109,30 @@ export function RealAnalysisPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-[#00d4ff]">
-            <Activity size={18} />
-            <span className="text-[11px] font-bold uppercase tracking-[0.2em]">Real match intelligence</span>
+      <section className="cinema-panel rounded-[28px] p-6 sm:p-7">
+        <div className="scanline" />
+        <div className="pointer-events-none absolute right-0 top-0 h-56 w-56 rounded-full bg-[#00d4ff]/10 blur-3xl" />
+        <div className="relative flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-[#00d4ff]">
+              <Activity size={18} />
+              <span className="text-[11px] font-bold uppercase tracking-[0.24em]">Match Intelligence Hub</span>
+            </div>
+            <h1 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-5xl">Análise de <span className="bg-[linear-gradient(90deg,#00ff9d,#00d4ff)] bg-clip-text text-transparent">Jogos Reais</span></h1>
+            <p className="mt-2 max-w-2xl text-sm text-[#8A97A6]">
+              Dados reais da ESPN e modelo estatístico Poisson/Dixon-Coles. Probabilidades são estimativas, não garantias.
+            </p>
           </div>
-          <h1 className="mt-1 text-3xl font-black tracking-tight text-white sm:text-4xl">Análise de Jogos Reais</h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#8A97A6]">
-            Dados reais da ESPN e modelo estatístico Poisson/Dixon-Coles. Probabilidades são estimativas, não garantias.
-          </p>
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={real.reload} disabled={real.refreshing} ariaLabel="Atualizar dados reais">
+              <RefreshCw size={14} className={real.refreshing ? 'animate-spin' : ''} /> Atualizar
+            </Button>
+            <Button size="sm" onClick={goToSlip}>
+              <Ticket size={14} /> Boletim ({slipCount})
+            </Button>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={real.reload} disabled={real.refreshing} ariaLabel="Atualizar dados reais">
-            <RefreshCw size={14} className={real.refreshing ? 'animate-spin' : ''} /> Atualizar
-          </Button>
-          <Button size="sm" onClick={goToSlip}>
-            <Ticket size={14} /> Boletim ({slipCount})
-          </Button>
-        </div>
-      </div>
+      </section>
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card className="p-4 md:col-span-2">
@@ -418,7 +422,7 @@ export function RealAnalysisPage({
       )}
 
       <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-[11px] leading-relaxed text-[#8A97A6]">
-        <strong className="text-slate-200">Aviso:</strong> FUTEBOLLAB 4.0 é uma ferramenta de análise estatística e boletim virtual.
+        <strong className="text-slate-200">Aviso:</strong> FUTEBOLLAB 5.0 é uma ferramenta de análise estatística e boletim virtual.
         Não envolve apostas reais, depósitos, pagamentos nem promessa de acertos. Modelos estimam probabilidades com base em dados
         históricos reais e podem falhar.
       </div>

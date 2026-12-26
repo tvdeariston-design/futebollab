@@ -65,7 +65,7 @@ export function App() {
             </span>
           </button>
 
-          <div className="mb-4 px-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#6f7f91]">Centro de controlo</div>
+          <div className="mb-4 px-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#6f7f91]">Command Center</div>
           <nav aria-label="Navegação principal" className="flex flex-col gap-1.5">
             {routes.map((item) => {
               const active = route === item.path;
@@ -110,15 +110,15 @@ export function App() {
                   <span className="text-base font-black text-white">FUTEBOLLAB</span>
                 </button>
                 <div className="hidden lg:block">
-                  <div className="text-[10px] uppercase tracking-[0.22em] text-[#6f7f91]">Plataforma de inteligência futebolística</div>
+                  <div className="text-[10px] uppercase tracking-[0.24em] text-[#6f7f91]">FUTEBOLLAB 5.0 · Cinematic Intelligence</div>
                   <div className="text-sm font-semibold text-white">{routeLabel}</div>
                 </div>
               </div>
 
               <div className="hidden md:flex items-center gap-2 flex-1 max-w-xl mx-4">
-                <div className="flex w-full items-center gap-2 rounded-xl border border-white/8 bg-white/[0.03] px-3 py-2 text-sm text-[#7f8ea0]">
+                <div className="flex w-full items-center gap-2 rounded-xl border border-white/8 bg-black/20 px-3 py-2 text-sm text-[#7f8ea0] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                   <span className="text-[#00ff9d]">⌕</span>
-                  <span className="truncate">Pesquisar jogos, ligas ou equipas (use Análise/Histórico)</span>
+                  <span className="truncate">Command search · use Análise/Histórico para filtrar dados reais</span>
                 </div>
               </div>
 
@@ -196,17 +196,20 @@ function HistoricalPage({ controller }: { controller: ReturnType<typeof useAppDa
   const played = matches.filter((m: any) => m.homeScore !== undefined && m.awayScore !== undefined).length;
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00d4ff]">Arquivo de resultados</div>
-          <h1 className="mt-1 text-3xl font-black tracking-tight text-white">Histórico de Jogos</h1>
-          <p className="mt-2 max-w-2xl text-sm text-[#8A97A6]">Registo local de jogos e resultados guardados neste dispositivo.</p>
+      <section className="cinema-panel rounded-[28px] p-6 sm:p-7">
+        <div className="pointer-events-none absolute right-0 top-0 h-52 w-52 rounded-full bg-[#00ff9d]/10 blur-3xl" />
+        <div className="relative flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#00d4ff]">Match Archive</div>
+            <h1 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-4xl">Histórico de <span className="bg-[linear-gradient(90deg,#00ff9d,#00d4ff)] bg-clip-text text-transparent">Jogos</span></h1>
+            <p className="mt-2 max-w-2xl text-sm text-[#8A97A6]">Registo local de jogos e resultados guardados neste dispositivo.</p>
+          </div>
+          <div className="flex gap-2">
+            <span className="rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-xs text-[#9aa8b7]">Total: <strong className="text-white">{matches.length}</strong></span>
+            <span className="rounded-xl border border-[#00ff9d]/20 bg-[#00ff9d]/8 px-3 py-2 text-xs text-[#8fffd0]">Concluídos: <strong>{played}</strong></span>
+          </div>
         </div>
-        <div className="flex gap-2">
-          <span className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-[#9aa8b7]">Total: <strong className="text-white">{matches.length}</strong></span>
-          <span className="rounded-xl border border-[#00ff9d]/20 bg-[#00ff9d]/8 px-3 py-2 text-xs text-[#8fffd0]">Concluídos: <strong>{played}</strong></span>
-        </div>
-      </div>
+      </section>
       <div className="glass-card rounded-2xl p-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <input value={q} onChange={(e)=>setQ(e.target.value)} placeholder="Pesquisar equipa ou jogo..." className="flex-1 rounded-xl border border-white/10 bg-[#0b1118]/80 px-3 py-2.5 text-sm text-white outline-none focus:border-[#00d4ff]/50" />
         <div className="flex gap-2">
