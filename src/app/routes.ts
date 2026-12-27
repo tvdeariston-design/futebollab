@@ -1,29 +1,35 @@
 export type RoutePath =
   | '/'
+  | '/jogos'
   | '/live'
   | '/analise'
+  | '/tv'
   | '/boletim'
   | '/historico'
   | '/desempenho'
-  | '/tv'
   | '/definicoes';
 
 export interface RouteDefinition {
   path: RoutePath;
   label: string;
   shortLabel: string;
+  nav?: 'primary' | 'secondary';
 }
 
 export const routes: readonly RouteDefinition[] = [
-  { path: '/', label: 'Início', shortLabel: 'Início' },
-  { path: '/live', label: 'LIVE Center', shortLabel: 'LIVE' },
-  { path: '/analise', label: 'Análise', shortLabel: 'Probabilidades' },
-  { path: '/boletim', label: 'Boletim Virtual', shortLabel: 'Previsões' },
-  { path: '/historico', label: 'Histórico', shortLabel: 'Histórico' },
-  { path: '/desempenho', label: 'Desempenho', shortLabel: 'Estatísticas' },
-  { path: '/tv', label: 'TV', shortLabel: 'TV' },
-  { path: '/definicoes', label: 'Definições', shortLabel: 'Definições' },
+  { path: '/', label: 'Início', shortLabel: 'Início', nav: 'primary' },
+  { path: '/jogos', label: 'Jogos', shortLabel: 'Jogos', nav: 'primary' },
+  { path: '/live', label: 'LIVE', shortLabel: 'LIVE', nav: 'primary' },
+  { path: '/analise', label: 'Análise', shortLabel: 'Análise', nav: 'primary' },
+  { path: '/tv', label: 'TV', shortLabel: 'TV', nav: 'primary' },
+  { path: '/boletim', label: 'Boletim Virtual', shortLabel: 'Boletim', nav: 'secondary' },
+  { path: '/historico', label: 'Histórico', shortLabel: 'Histórico', nav: 'secondary' },
+  { path: '/desempenho', label: 'Desempenho', shortLabel: 'Desempenho', nav: 'secondary' },
+  { path: '/definicoes', label: 'Definições', shortLabel: 'Definições', nav: 'secondary' },
 ];
+
+export const primaryRoutes = routes.filter(r => r.nav === 'primary');
+export const secondaryRoutes = routes.filter(r => r.nav === 'secondary');
 
 export function readRouteFromHash(): RoutePath {
   const raw = window.location.hash.replace(/^#/, '') || '/';
