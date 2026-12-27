@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "kind": "futebollab-historical-snapshots",
+  "generatedAt": null,
+  "source": "ESPN public scoreboard/standings APIs (already used by project)",
+  "notes": [
+    "Collected manually. No synthetic data.",
+    "Verify source terms/permissions before redistribution.",
+    "No multi-season backtest claimed until sufficient validated snapshots exist."
+  ],
+  "seasons": []
+}

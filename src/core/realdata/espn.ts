@@ -246,13 +246,25 @@ export interface LoadRealDataOptions {
   cacheTtlMs?: number;
   snapshotUrl?: string;
   useCache?: boolean;
+  months?: string[]; // optional YYYYMM keys for historical collection
+}
+
+export function monthKeysForRange(start: Date, end: Date): string[] {
+  const keys: string[] = [];
+  const cur = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1));
+  const last = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), 1));
+  while (cur <= last) {
+    keys.push(`${cur.getUTCFullYear()}${String(cur.getUTCMonth() + 1).padStart(2, '0')}`);
+    cur.setUTCMonth(cur.getUTCMonth() + 1);
+  }
+  return keys;
 }
 
 export async function fetchEspnLeague(leagueCode: RealLeagueCode, options: LoadRealDataOptions = {}): Promise<RealDataSet> {
   const fetchImpl = options.fetchImpl ?? fetch;
   const timeoutMs = options.timeoutMs ?? 7000;
   const now = options.now ?? new Date();
-  const months = monthKeys(now);
+  const months = options.months ?? monthKeys(now);
   const boards = await Promise.all(
     months.map((month) => fetchJson(`${ESPN_SCOREBOARD}/${leagueCode}/scoreboard?dates=${month}&limit=200`, fetchImpl, timeoutMs)),
   );

@@ -4,3 +4,6 @@ dist/
 *.log
 public/data/tv-playlist.json
 tsconfig*.tsbuildinfo
+
+# Historical snapshot data (collect manually; may be large / source terms apply)
+data/historical/*/*.json
