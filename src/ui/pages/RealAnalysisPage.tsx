@@ -6,8 +6,6 @@ import {
   ChevronUp,
   Clock3,
   Database,
-  Info,
-  Plus,
   RefreshCw,
   ShieldCheck,
   Ticket,
@@ -21,6 +19,7 @@ import type { SlipSelection } from '../../core/slip/model';
 import type { useRealData } from '../../app/useRealData';
 import { Badge, Button, Card, EmptyState } from '../components/Primitives';
 import { WatchLiveButton } from '../components/WatchLiveButton';
+import { AdvancedAnalysisPanel } from '../components/AdvancedAnalysisPanel';
 
 type StatusFilter = 'pre' | 'in' | 'post';
 
@@ -337,84 +336,65 @@ export function RealAnalysisPage({
                 </div>
 
                 {open && (
-                  <div className="border-t border-white/10/80 bg-black/20 p-3.5 sm:p-4">
-                    {!analysis ? (
-                      <p className="flex items-start gap-2 text-xs text-amber-200">
-                        <Info size={14} className="mt-0.5 shrink-0" />
-                        Sem dados estatísticos suficientes para estimar probabilidades deste jogo. Não são inventados valores.
-                      </p>
-                    ) : (
-                      <div className="space-y-4">
-                        <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs font-bold text-white">Explicação do modelo</span>
-                            <span className="text-[11px] text-[#8A97A6]">
-                              λ casa {analysis.explanation.lambdaHome.toFixed(2)} · λ visitante {analysis.explanation.lambdaAway.toFixed(2)}
-                            </span>
-                          </div>
+                  <div className="border-t border-white/10/80 bg-black/20 p-3.5 sm:p-4 space-y-4">
+                    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-white">Resumo do modelo (transparente)</span>
+                        {analysis && <span className="text-[11px] text-[#8A97A6]">λ casa {analysis.explanation.lambdaHome.toFixed(2)} · λ visitante {analysis.explanation.lambdaAway.toFixed(2)} · vantagem casa {analysis.explanation.homeAdvantage.toFixed(2)}</span>}
+                      </div>
+                      {analysis ? (
+                        <>
                           <ul className="mt-2 space-y-1 text-[11px] leading-relaxed text-[#8A97A6]">
-                            {analysis.explanation.factors.map((factor) => (
-                              <li key={factor}>• {factor}</li>
-                            ))}
+                            {analysis.explanation.factors.map((factor) => (<li key={factor}>• {factor}</li>))}
                           </ul>
                           {analysis.explanation.warnings.length > 0 && (
-                            <div className="mt-2 rounded-lg border border-amber-400/25 bg-amber-400/10 p-2 text-[11px] text-amber-200">
-                              {analysis.explanation.warnings.join(' ')}
+                            <div className="mt-2 flex items-start gap-2 text-[11px] text-amber-200">
+                              <AlertTriangle size={13} className="mt-0.5 shrink-0" />
+                              <span>{analysis.explanation.warnings.join(' ')}</span>
                             </div>
                           )}
-                        </div>
+                        </>
+                      ) : <p className="mt-2 text-[11px] text-amber-200">Sem dados suficientes para estimar probabilidades deste jogo. Não são inventados valores.</p>}
+                    </div>
 
-                        <div className="space-y-2">
-                          {MARKET_GROUPS.map((group) => {
-                            const groupMarkets = analysis.markets.filter((item) => item.group === group);
-                            if (groupMarkets.length === 0) return null;
-                            const groupOpen = expandedMarkets === `${match.id}:${group}`;
-                            const visible = groupOpen ? groupMarkets : groupMarkets.slice(0, group === 'Resultado exato' ? 4 : 3);
-                            return (
-                              <div key={group} className="rounded-xl border border-white/10/80 bg-white/[0.03] p-2.5">
-                                <div className="flex items-center justify-between">
-                                  <span className="text-xs font-bold text-white">{group}</span>
-                                  {groupMarkets.length > visible.length && (
-                                    <button
-                                      type="button"
-                                      onClick={() => setExpandedMarkets(groupOpen ? null : `${match.id}:${group}`)}
-                                      className="text-[11px] font-bold text-[#00ff9d] hover:underline"
-                                    >
-                                      {groupOpen ? 'Menos' : `Ver todos (${groupMarkets.length})`}
-                                    </button>
-                                  )}
-                                </div>
-                                <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
-                                  {visible.map((market) => (
-                                    <div
-                                      key={market.id}
-                                      className="flex items-center justify-between gap-2 rounded-lg border border-white/10/60 bg-black/25 px-2.5 py-1.5 text-[11px]"
-                                    >
-                                      <span className="flex min-w-0 flex-col">
-                                        <span className="truncate font-semibold text-slate-100">{market.label}</span>
-                                        <span className="text-[10px] text-[#8A97A6]">Odd teórica {market.odd.toFixed(2)}</span>
-                                      </span>
-                                      <span className="flex shrink-0 items-center gap-2">
-                                        <span className="font-bold text-[#00ff9d]">{(market.probability * 100).toFixed(1)}%</span>
-                                        <button
-                                          type="button"
-                                          onClick={() => addMarket(match, market.id, market.probability, market.odd, market.label)}
-                                          aria-label={`Adicionar ${market.label} ao boletim`}
-                                          className="rounded-lg border border-[#00ff9d]/30 bg-[#00ff9d]/10 p-1.5 text-[#00ff9d] transition hover:bg-[#00ff9d]/20"
-                                        >
-                                          <Plus size={13} />
-                                        </button>
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            );
-                          })}
+                    <AdvancedAnalysisPanel match={match} standings={data?.standings ?? null} allMatches={data?.matches ?? []} analysis={analysis} />
+
+                    {analysis && (
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="text-sm font-bold text-white">Mercados disponíveis (adicionar ao boletim)</h3>
+                          <span className="text-[11px] text-[#8A97A6]">Toque para adicionar</span>
                         </div>
-                        <p className="text-[10px] text-[#8A97A6]">
-                          Fonte: ESPN (não oficial). Odds teóricas = 1 / probabilidade estimada; não representam ofertas de mercado nem apostas.
-                        </p>
+                        {MARKET_GROUPS.map((group) => {
+                          const groupMarkets = analysis.markets.filter((item) => item.group === group);
+                          if (groupMarkets.length === 0) return null;
+                          const groupOpen = expandedMarkets === `${match.id}:${group}`;
+                          const visible = groupOpen ? groupMarkets : groupMarkets.slice(0, group === 'Resultado exato' ? 4 : 3);
+                          return (
+                            <div key={group}>
+                              <div className="mb-2 flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8A97A6]">{group}</span>
+                                {groupMarkets.length > 3 && (
+                                  <button type="button" onClick={() => setExpandedMarkets(groupOpen ? null : `${match.id}:${group}`)} className="text-[10px] font-bold text-[#00ff9d] hover:underline">
+                                    {groupOpen ? 'Menos' : `Ver todos (${groupMarkets.length})`}
+                                  </button>
+                                )}
+                              </div>
+                              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                                {visible.map((market) => (
+                                  <button key={market.id} type="button" aria-label={`Adicionar ${market.label} ao boletim`} title="Adicionar ao boletim virtual" onClick={() => addMarket(match, market.id, market.probability, market.odd, market.label)} className="group flex flex-col items-start rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-left transition hover:border-[#00ff9d]/50 hover:bg-[#00ff9d]/[0.06]">
+                                    <span className="text-[10px] leading-tight text-[#8A97A6] group-hover:text-slate-200">{market.label}</span>
+                                    <div className="mt-1 flex w-full items-end justify-between gap-2">
+                                      <span className="text-sm font-black text-white">{(market.probability * 100).toFixed(1)}%</span>
+                                      <span className="text-[10px] font-semibold text-[#00ff9d]">@ {market.odd.toFixed(2)}</span>
+                                    </div>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
+                        <p className="text-[10px] leading-relaxed text-[#708195]">Fonte: ESPN (não oficial). Odds teóricas = 1 / probabilidade estimada; não representam ofertas de mercado nem apostas reais.</p>
                       </div>
                     )}
                   </div>

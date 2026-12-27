@@ -10,6 +10,7 @@ import { Badge, Button, Card, EmptyState } from '../components/Primitives';
 import { WatchLiveButton } from '../components/WatchLiveButton';
 import { StatusPill } from '../components/MatchCard';
 import { matchChannels, loadTvChannels, type WatchChannel } from '../../app/watchLive';
+import { AdvancedAnalysisPanel } from '../components/AdvancedAnalysisPanel';
 
 function fmtDate(v: string) { const d = new Date(v); return Number.isNaN(d.getTime()) ? v : d.toLocaleString('pt-PT', { weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }); }
 function crest(logo?: string, name?: string, cls='h-12 w-12 sm:h-16 sm:w-16') {
@@ -223,24 +224,27 @@ export function MatchCenterPage({ matchId, leagueCode, onBack }: { matchId: stri
       )}
 
       {tab === 'analise' && (
-        <Card className="p-4 sm:p-5">
-          <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#C8FF00] mb-3">Análise do modelo</div>
-          {analysis ? (
-            <div className="space-y-4">
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                <Mini label="λ Casa" value={analysis.explanation.lambdaHome.toFixed(2)} />
-                <Mini label="λ Fora" value={analysis.explanation.lambdaAway.toFixed(2)} />
-                <Mini label="Vantagem casa" value={analysis.explanation.homeAdvantage.toFixed(2)} />
-                <Mini label="Qualidade dados" value={analysis.quality.level} />
+        <div className="space-y-4">
+          <Card className="p-4 sm:p-5">
+            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#C8FF00] mb-3">Análise do modelo</div>
+            {analysis ? (
+              <div className="space-y-4">
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  <Mini label="λ Casa" value={analysis.explanation.lambdaHome.toFixed(2)} />
+                  <Mini label="λ Fora" value={analysis.explanation.lambdaAway.toFixed(2)} />
+                  <Mini label="Vantagem casa" value={analysis.explanation.homeAdvantage.toFixed(2)} />
+                  <Mini label="Qualidade dados" value={analysis.quality.level} />
+                </div>
+                <div>
+                  <div className="text-xs font-semibold text-white mb-2">Factores</div>
+                  <ul className="space-y-1 text-[12px] text-[#9aa8b7]">{analysis.explanation.factors.map((f,i)=><li key={i}>• {f}</li>)}</ul>
+                </div>
+                {analysis.explanation.warnings.length > 0 && <div className="rounded-xl border border-amber-400/25 bg-amber-400/8 p-3 text-xs text-amber-200">{analysis.explanation.warnings.map((w,i)=><div key={i}>• {w}</div>)}</div>}
               </div>
-              <div>
-                <div className="text-xs font-semibold text-white mb-2">Factores</div>
-                <ul className="space-y-1 text-[12px] text-[#9aa8b7]">{analysis.explanation.factors.map((f,i)=><li key={i}>• {f}</li>)}</ul>
-              </div>
-              {analysis.explanation.warnings.length > 0 && <div className="rounded-xl border border-amber-400/25 bg-amber-400/8 p-3 text-xs text-amber-200">{analysis.explanation.warnings.map((w,i)=><div key={i}>• {w}</div>)}</div>}
-            </div>
-          ) : <p className="text-sm text-[#8A97A6]">{match.status==='post' ? 'Jogo finalizado: probabilidades pré-jogo não mostradas neste painel.' : 'Dados insuficientes para calcular probabilidades fiáveis.'}</p>}
-        </Card>
+            ) : <p className="text-sm text-[#8A97A6]">{match.status==='post' ? 'Jogo finalizado: probabilidades pré-jogo não mostradas neste painel.' : 'Dados insuficientes para calcular probabilidades fiáveis.'}</p>}
+          </Card>
+          <AdvancedAnalysisPanel match={match} standings={real.data?.standings ?? null} allMatches={real.data?.matches ?? []} analysis={analysis} />
+        </div>
       )}
 
       {tab === 'tv' && (
