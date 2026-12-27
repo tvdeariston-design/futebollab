@@ -26,10 +26,13 @@ const season = Number(arg('season'));
 const all = process.argv.includes('--all');
 const leaguesArg = arg('leagues', '');
 const leagues = all ? CODES : leaguesArg.split(',').map(s=>s.trim()).filter(Boolean);
+const monthArg = arg('month', ''); // optional YYYYMM for controlled pilot collection
+const force = process.argv.includes('--force');
 if (!Number.isFinite(season) || season < 2000 || season > 2100) {
-  console.error('Usage: node scripts/fetch-historical-snapshots.mjs --season=2024 --leagues=eng.1,esp.1|--all');
+  console.error('Usage: node scripts/fetch-historical-snapshots.mjs --season=2024 --leagues=eng.1,esp.1|--all [--month=YYYYMM] [--force]');
   process.exit(2);
 }
+if (monthArg && !/^\d{6}$/.test(monthArg)) { console.error('Invalid --month, expected YYYYMM'); process.exit(2); }
 if (!leagues.length) { console.error('No leagues selected.'); process.exit(2); }
 for (const l of leagues) if (!CODES.includes(l)) { console.error(`Unsupported league: ${l}`); process.exit(2); }
 
@@ -106,7 +109,7 @@ const outRoot = resolve(process.cwd(), 'data/historical');
 mkdirSync(outRoot, { recursive: true });
 const manifestPath = resolve(outRoot, 'manifest.json');
 const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : { schemaVersion:1, kind:'futebollab-historical-snapshots', generatedAt:null, source:'ESPN public scoreboard/standings APIs (already used by project)', notes:['Collected manually. No synthetic data. Verify source terms before redistribution.'], seasons:[] };
-const months = monthKeysForSeason(season);
+const months = monthArg ? [monthArg] : monthKeysForSeason(season);
 const seasonLabel = `${season}/${String(season+1).slice(-2)}`;
 let seasonEntry = manifest.seasons.find(s=>s.season===season);
 if(!seasonEntry){ seasonEntry={ season, label: seasonLabel, generatedAt: new Date().toISOString(), leagues:{} }; manifest.seasons.push(seasonEntry); }
@@ -114,15 +117,21 @@ if(!seasonEntry){ seasonEntry={ season, label: seasonLabel, generatedAt: new Dat
 for (const code of leagues) {
   console.log(`\n[${code}] season ${seasonLabel}`);
   const rawBoards=[];
+  const failedMonths = [];
   for (const month of months) {
     try {
       rawBoards.push(await getJson(`${BASE}/${code}/scoreboard?dates=${month}&limit=200`));
       process.stdout.write('.');
     } catch (e) {
       process.stdout.write('!');
+      failedMonths.push({ month, error: e.message });
       console.warn(` ${month}: ${e.message}`);
     }
     await sleep(250);
+  }
+  if (failedMonths.length) {
+    console.error(`Abortando ${code}: falhas na recolha (${failedMonths.length}). Snapshot existente não será modificado.`);
+    continue;
   }
   console.log('');
   const merged = { leagues: rawBoards[0]?.leagues ?? [], events: rawBoards.flatMap((board) => arr(board.events)) };
@@ -145,7 +154,20 @@ for (const code of leagues) {
   const dir = resolve(outRoot, String(season));
   mkdirSync(dir, { recursive: true });
   const file = `data/historical/${season}/${code}.json`;
-  writeFileSync(resolve(process.cwd(), file), JSON.stringify(snapshot));
+  const abs = resolve(process.cwd(), file);
+  if (existsSync(abs) && !force) {
+    const existing = JSON.parse(readFileSync(abs, 'utf8'));
+    const existingChecksum = existing?.checksum ?? snapshotChecksum(existing);
+    if (existingChecksum === checksum) {
+      console.log(`${code}: snapshot idêntico já existe (${checksum}); sem alterações.`);
+      seasonEntry.leagues[code] = { ...(seasonEntry.leagues[code]||{}), file, fetchedAt, months, totalMatches: snapshot.matches.length, finishedMatches: snapshot.matches.filter(m=>m.status==='post').length, scheduledMatches: snapshot.matches.filter(m=>m.status==='pre').length, firstDate: finished[0]?.date, lastDate: finished[finished.length-1]?.date, checksum, issues: issues.slice(0,20), unchanged: true };
+      continue;
+    }
+    console.error(`${code}: snapshot existente difere (${existingChecksum} != ${checksum}). Não sobrescrito. Use --force para substituir explicitamente.`);
+    seasonEntry.leagues[code] = { ...(seasonEntry.leagues[code]||{}), file, fetchedAt: existing?.fetchedAt, months: existing?.months, totalMatches: existing?.matches?.length ?? 0, finishedMatches: (existing?.matches||[]).filter(m=>m.status==='post').length, scheduledMatches: (existing?.matches||[]).filter(m=>m.status==='pre').length, checksum: existingChecksum, conflict: { newChecksum: checksum, newFetchedAt: fetchedAt, newTotalMatches: snapshot.matches.length } };
+    continue;
+  }
+  writeFileSync(abs, JSON.stringify({ ...snapshot, checksum }));
   seasonEntry.leagues[code] = { file, fetchedAt, months, totalMatches: snapshot.matches.length, finishedMatches: snapshot.matches.filter(m=>m.status==='post').length, scheduledMatches: snapshot.matches.filter(m=>m.status==='pre').length, firstDate: finished[0]?.date, lastDate: finished[finished.length-1]?.date, checksum, issues: issues.slice(0,20) };
   console.log(`${code}: ${snapshot.matches.length} jogos (${seasonEntry.leagues[code].finishedMatches} finalizados) checksum=${checksum} issues=${issues.length}`);
   if (issues.length) console.warn('  issues:', issues.slice(0,5));
