@@ -38,7 +38,7 @@ function formatDate(value: string): string {
 }
 
 function statusLabel(match: RealMatch): string {
-  if (match.status === 'in') return match.clock || 'AO VIVO';
+  if (match.status === 'in') return match.clock || 'EM DIRETO';
   if (match.status === 'post') return 'FINAL';
   return formatDate(match.date);
 }
@@ -116,7 +116,7 @@ export function RealAnalysisPage({
           <div>
             <div className="flex items-center gap-2 text-[#00d4ff]">
               <Activity size={18} />
-              <span className="text-[11px] font-bold uppercase tracking-[0.24em]">Match Intelligence Hub</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.24em]">Centro de inteligência de jogos</span>
             </div>
             <h1 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-5xl">Análise de <span className="bg-[linear-gradient(90deg,#00ff9d,#00d4ff)] bg-clip-text text-transparent">Jogos Reais</span></h1>
             <p className="mt-2 max-w-2xl text-sm text-[#8A97A6]">
@@ -329,7 +329,7 @@ export function RealAnalysisPage({
                       {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                     </button>
                     <div className="flex items-center gap-2">
-                      {match.status === 'in' && <Badge tone="red">AO VIVO {match.clock}</Badge>}
+                      {match.status === 'in' && <Badge tone="red">EM DIRETO {match.clock}</Badge>}
                       <WatchLiveButton match={{ id: match.id, home: match.home.name, away: match.away.name, league: match.leagueName, kickoff: match.date }} />
                     </div>
                   </div>

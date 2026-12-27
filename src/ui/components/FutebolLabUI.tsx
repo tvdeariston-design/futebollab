@@ -89,7 +89,7 @@ export function LiveMatchCard(props: { league: string; minute?: string; home: st
     <Card className="p-4 border-[#00ff9d]/20 bg-[linear-gradient(180deg,rgba(0,255,157,0.08),rgba(10,16,20,0.92))]">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[10px] uppercase tracking-wider text-[#708195] truncate">{props.league}</span>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00ff9d]/30 bg-[#00ff9d]/10 px-2.5 py-1 text-[10px] font-bold text-[#7dffca]"><span className="h-1.5 w-1.5 rounded-full bg-[#00ff9d] animate-pulse-live" />{props.minute || 'LIVE'}</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00ff9d]/30 bg-[#00ff9d]/10 px-2.5 py-1 text-[10px] font-bold text-[#7dffca]"><span className="h-1.5 w-1.5 rounded-full bg-[#00ff9d] animate-pulse-live" />{props.minute || 'EM DIRETO'}</span>
       </div>
       <div className="mt-3 flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1 text-sm font-semibold text-white truncate">{props.home}</div>
@@ -144,7 +144,7 @@ export function PitchPanel({ home, away, homeScore, awayScore, minute, league }:
           <div className="text-2xl font-black tabular-nums text-white">{homeScore ?? '–'} <span className="text-[#00ff9d]">:</span> {awayScore ?? '–'}</div>
         </div>
         <div className="absolute inset-x-0 bottom-3 flex justify-center">
-          <div className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-[10px] text-[#8A97A6]">Visual tático estilizado · sem tracking de jogadores inventado</div>
+          <div className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-[10px] text-[#8A97A6]">Visual tático estilizado · sem rastreio de jogadores inventado</div>
         </div>
       </div>
     </div>

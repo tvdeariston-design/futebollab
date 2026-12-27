@@ -99,7 +99,7 @@ export function MatchesHubPage() {
           <Button variant="secondary" onClick={() => { real.reload(); liveData.reload(); }} ariaLabel="Atualizar"><RefreshCw size={15} className={(real.refreshing||liveData.refreshing)?'animate-spin':''}/>Atualizar</Button>
         </div>
         <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {([{k:'live',l:'LIVE',i:<Radio size={13}/>,c:'text-[#00ff9d]'},{k:'upcoming',l:'Próximos',i:<Clock3 size={13}/>,c:'text-[#8beaff]'},{k:'finished',l:'Finalizados',i:<Trophy size={13}/>,c:'text-white'},{k:'all',l:'Total',i:<Calendar size={13}/>,c:'text-[#dfff5a]'}] as const).map(s => (
+          {([{k:'live',l:'Em direto',i:<Radio size={13}/>,c:'text-[#00ff9d]'},{k:'upcoming',l:'Próximos',i:<Clock3 size={13}/>,c:'text-[#8beaff]'},{k:'finished',l:'Finalizados',i:<Trophy size={13}/>,c:'text-white'},{k:'all',l:'Total',i:<Calendar size={13}/>,c:'text-[#dfff5a]'}] as const).map(s => (
             <div key={s.k} className="rounded-xl border border-white/8 bg-black/20 px-3 py-3">
               <div className={`flex items-center gap-1.5 text-[10px] uppercase tracking-wider ${s.c}`}>{s.i}{s.l}</div>
               <div className="mt-1 text-2xl font-black text-white tabular-nums">{counts[s.k]}</div>
@@ -121,7 +121,7 @@ export function MatchesHubPage() {
           </div>
           <div className="flex flex-wrap gap-2 items-center">
             <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-              {([{id:'all',l:'Todos'},{id:'live',l:'LIVE'},{id:'upcoming',l:'Próximos'},{id:'finished',l:'Finalizados'}] as const).map(t => (
+              {([{id:'all',l:'Todos'},{id:'live',l:'Em direto'},{id:'upcoming',l:'Próximos'},{id:'finished',l:'Finalizados'}] as const).map(t => (
                 <button key={t.id} type="button" onClick={()=>setTab(t.id)} className={`shrink-0 rounded-xl px-3.5 py-2.5 text-xs font-bold border transition min-h-[42px] ${tab===t.id ? 'bg-[#C8FF00]/12 text-[#eaff7a] border-[#C8FF00]/25' : 'border-white/8 text-[#8A97A6] hover:text-white bg-white/[0.02]'}`}>{t.l}</button>
               ))}
             </div>

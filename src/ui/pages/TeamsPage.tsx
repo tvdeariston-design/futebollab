@@ -200,7 +200,7 @@ export function TeamsPage({
           <div className="flex flex-col gap-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Nome do clube">
-                <input className={inputClass} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder="Ex.: Atlético Neón" />
+                <input className={inputClass} value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder="Ex.: Atlético Lisboa" />
               </Field>
               <Field label="Sigla (até 4 letras)">
                 <input className={inputClass} maxLength={4} value={draft.shortName} onChange={(event) => setDraft({ ...draft, shortName: event.target.value.toUpperCase() })} placeholder="NEO" />

@@ -9,7 +9,7 @@ function crest(logo?: string, name?: string, cls = 'h-7 w-7') {
 export function StatusPill({ status, detail, clock, dateLabel }: { status: 'in' | 'pre' | 'post' | string; detail?: string; clock?: string; dateLabel?: string }) {
   const d = (detail || '').toLowerCase();
   if (status === 'in') {
-    const label = d.includes('half') || d.includes('interval') ? (clock ? `Intervalo ${clock}` : 'Intervalo') : (clock || 'AO VIVO');
+    const label = d.includes('half') || d.includes('interval') ? (clock ? `Intervalo ${clock}` : 'Intervalo') : (clock || 'EM DIRETO');
     return <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00ff9d]/30 bg-[#00ff9d]/10 px-2 py-0.5 text-[10px] font-bold text-[#7dffca]"><span className="h-1.5 w-1.5 rounded-full bg-[#00ff9d] animate-pulse-live" />{label}</span>;
   }
   if (status === 'post') {
@@ -59,7 +59,7 @@ export interface CompactMatchCardProps {
 export function CompactMatchCard(props: CompactMatchCardProps) {
   const live = props.status === 'in';
   return (
-    <div className={`rounded-2xl border p-3.5 transition ${live ? 'border-[#00ff9d]/25 bg-[linear-gradient(180deg,rgba(0,255,157,0.08),rgba(10,14,18,0.96))] shadow-[0_0_0_1px_rgba(0,255,157,0.05)]' : 'border-white/8 bg-[linear-gradient(180deg,rgba(18,24,34,0.88),rgba(9,13,18,0.94))] hover:border-white/14'}`}>
+    <div className={`card-3d animate-pop-in rounded-2xl border p-3.5 transition ${live ? 'border-[#00ff9d]/25 bg-[linear-gradient(180deg,rgba(0,255,157,0.10),rgba(10,14,18,0.96))] shadow-[0_0_0_1px_rgba(0,255,157,0.06),0_18px_40px_rgba(0,0,0,0.35)]' : 'border-white/8 bg-[linear-gradient(180deg,rgba(20,28,40,0.92),rgba(9,13,18,0.96))] hover:border-white/14'}`}>
       <div className="flex items-start justify-between gap-2">
         <button type="button" onClick={props.onOpen} className="min-w-0 text-left flex-1">
           <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#708195] truncate">{props.country ? `${props.country} · ` : ''}{props.league}</div>

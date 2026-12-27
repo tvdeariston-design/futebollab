@@ -365,7 +365,7 @@ export function CompetitionsPage({ controller }: { controller: AppController }) 
         <div className="flex flex-col gap-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Nome">
-              <input className={inputClass} value={name} onChange={(event) => setName(event.target.value)} placeholder="Ex.: Liga Neon 2026" />
+              <input className={inputClass} value={name} onChange={(event) => setName(event.target.value)} placeholder="Ex.: Liga Premium 2026" />
             </Field>
             <Field label="Formato">
               <select className={inputClass} value={format} onChange={(event) => setFormat(event.target.value as CompetitionFormat)}>

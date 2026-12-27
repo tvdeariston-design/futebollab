@@ -142,3 +142,31 @@
 }
 
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+/* 6.2 premium polish */
+.card-3d {
+  transform: perspective(1200px) rotateX(0deg) translateZ(0);
+  transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+  box-shadow: 0 14px 34px rgba(0,0,0,.32), 0 1px 0 rgba(255,255,255,.05) inset;
+}
+.card-3d:hover {
+  transform: perspective(1200px) rotateX(1.2deg) translateY(-4px);
+  box-shadow: 0 24px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(200,255,0,.10), 0 0 40px rgba(0,255,157,.06);
+}
+.glow-lime { box-shadow: 0 0 0 1px rgba(200,255,0,.18), 0 0 28px rgba(200,255,0,.08); }
+.stat-bar-fill { transition: width .7s cubic-bezier(.22,1,.36,1); }
+@keyframes pop-in { from { opacity:0; transform: translateY(10px) scale(.985);} to { opacity:1; transform: translateY(0) scale(1);} }
+.animate-pop-in { animation: pop-in .35s ease-out both; }
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton-shimmer {
+  background: linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.09) 37%, rgba(255,255,255,.04) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-3d, .card-3d:hover { transform: none !important; transition: none !important; }
+  .animate-pop-in, .skeleton-shimmer { animation: none !important; }
+}

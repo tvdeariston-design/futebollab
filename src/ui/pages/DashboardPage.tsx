@@ -62,7 +62,7 @@ export function DashboardPage() {
         <div className="pointer-events-none absolute left-1/3 -bottom-20 h-48 w-48 rounded-full bg-[#00d4ff]/8 blur-3xl" />
         <div className="relative">
           <div className="flex flex-wrap items-center gap-2 mb-3">
-            <Badge tone="neon"><span className="h-1.5 w-1.5 rounded-full bg-[#00ff9d] animate-pulse-live" />LIVE</Badge>
+            <Badge tone="neon"><span className="h-1.5 w-1.5 rounded-full bg-[#00ff9d] animate-pulse-live" />EM DIRETO</Badge>
             <Badge tone="blue">Dados reais ESPN</Badge>
             <span className="text-[11px] text-[#7f8ea0] ml-auto">{real.data ? `Atualizado ${fmtDate(real.data.fetchedAt)}` : 'A sincronizar...'}</span>
           </div>
@@ -110,7 +110,7 @@ export function DashboardPage() {
                 </div>
               </div>
               <div className="rounded-2xl border border-white/10 bg-black/35 px-4 sm:px-7 py-4 text-center min-w-[92px]">
-                <div className="text-[9px] uppercase tracking-[0.2em] text-[#708195] mb-1">{featured.status==='in' ? (featured.clock || 'LIVE') : featured.status==='post' ? 'Final' : 'Hora'}</div>
+                <div className="text-[9px] uppercase tracking-[0.2em] text-[#708195] mb-1">{featured.status==='in' ? (featured.clock || 'EM DIRETO') : featured.status==='post' ? 'Final' : 'Hora'}</div>
                 <div className="text-3xl sm:text-5xl font-black tabular-nums text-white leading-none">{featured.homeScore ?? '–'}<span className="text-[#C8FF00] mx-1">:</span>{featured.awayScore ?? '–'}</div>
                 <div className="mt-2 text-[10px] text-[#9aa8b7]">{featured.status==='pre' ? fmtDate(featured.date) : (featured.statusDetail || '')}</div>
               </div>
@@ -136,16 +136,16 @@ export function DashboardPage() {
         </section>
       )}
 
-      {/* Live */}
-      <Section title="Em direto" icon={<Radio size={15} className="text-[#00ff9d]" />} action={<button type="button" onClick={()=>go('/live')} className="text-xs font-semibold text-[#8A97A6] hover:text-white inline-flex items-center gap-1">Ver LIVE <ChevronRight size={14}/></button>}>
-        {live.length === 0 ? <EmptyInline text="Sem jogos ao vivo neste momento nas ligas suportadas." /> : (
+      {/* Em direto */}
+      <Section title="Em direto" icon={<Radio size={15} className="text-[#00ff9d]" />} action={<button type="button" onClick={()=>go('/live')} className="text-xs font-semibold text-[#8A97A6] hover:text-white inline-flex items-center gap-1">Ver em direto <ChevronRight size={14}/></button>}>
+        {live.length === 0 ? <EmptyInline text="Sem jogos em direto neste momento nas ligas suportadas." /> : (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {live.slice(0,6).map((m)=>{ const a=analyses.get(m.id); return <CompactMatchCard key={`${m.leagueCode}:${m.id}`} league={m.leagueName} country={(m as any).leagueCountry} homeName={m.home.shortName||m.home.name} awayName={m.away.shortName||m.away.name} homeLogo={m.home.logo} awayLogo={m.away.logo} homeScore={m.homeScore} awayScore={m.awayScore} status={m.status} statusDetail={m.statusDetail} clock={m.clock} dateLabel={fmtDate(m.date)} probHome={mkt(a,'1X2_H')} probDraw={mkt(a,'1X2_D')} probAway={mkt(a,'1X2_A')} onOpen={()=>openMatch(m)} watchMatch={{id:m.id,home:m.home.name,away:m.away.name,league:m.leagueName,country:(m as any).leagueCountry,kickoff:m.date}} />; })}
           </div>
         )}
       </Section>
 
-      {/* Upcoming */}
+      {/* Próximos */}
       <Section title="Próximos jogos" icon={<Clock3 size={15} className="text-[#00d4ff]" />} action={<button type="button" onClick={()=>go('/jogos?tab=upcoming')} className="text-xs font-semibold text-[#8A97A6] hover:text-white inline-flex items-center gap-1">Todos <ChevronRight size={14}/></button>}>
         {upcoming.length === 0 ? <EmptyInline text="Sem próximos jogos na janela atual." /> : (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -154,7 +154,7 @@ export function DashboardPage() {
         )}
       </Section>
 
-      {/* Finished */}
+      {/* Finalizados */}
       <Section title="Resultados recentes" icon={<Trophy size={15} className="text-[#FFC85A]" />} action={<button type="button" onClick={()=>go('/jogos?tab=finished')} className="text-xs font-semibold text-[#8A97A6] hover:text-white inline-flex items-center gap-1">Ver mais <ChevronRight size={14}/></button>}>
         {finished.length === 0 ? <EmptyInline text="Sem resultados recentes na janela atual." /> : (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

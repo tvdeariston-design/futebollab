@@ -49,19 +49,19 @@ export function LiveCenterPage() {
         <div className="relative flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="neon"><span className="h-1.5 w-1.5 rounded-full bg-[#00ff9d] animate-pulse-live" />LIVE CENTER</Badge>
-              <Badge tone="blue">ESPN suportadas</Badge>
+              <Badge tone="neon"><span className="h-1.5 w-1.5 rounded-full bg-[#00ff9d] animate-pulse-live" />CENTRO EM DIRETO</Badge>
+              <Badge tone="blue">Ligas ESPN suportadas</Badge>
             </div>
-            <h1 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">Resultados <span className="text-[#dfff5a]">ao vivo</span></h1>
+            <h1 className="mt-2 text-2xl sm:text-4xl font-black tracking-tight text-white">Resultados <span className="text-[#dfff5a]">em direto</span></h1>
             <p className="mt-1.5 max-w-2xl text-sm text-[#8A97A6]">Acompanha jogos em direto, próximos e finalizados nas ligas suportadas. Estados reais da fonte ESPN.</p>
             <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-[#7f8ea0]">
               <span className="inline-flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${live.loading ? 'bg-amber-400 animate-pulse' : 'bg-[#00ff9d] animate-pulse-live'}`} />{live.loading ? 'A sincronizar...' : live.refreshing ? 'A atualizar...' : 'Sincronizado'}</span>
-              <span>Atualização: {fmtDate(live.lastUpdated)}</span>
+              <span>Última atualização: {fmtDate(live.lastUpdated)}</span>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <div className="rounded-2xl border border-[#00ff9d]/20 bg-[#00ff9d]/8 px-4 py-3 text-center min-w-[96px]">
-              <div className="text-[9px] uppercase tracking-[0.18em] text-[#8fdcc2]">LIVE</div>
+              <div className="text-[9px] uppercase tracking-[0.18em] text-[#8fdcc2]">EM DIRETO</div>
               <div className="mt-1 text-3xl font-black text-[#00ff9d] tabular-nums">{totalLive}</div>
             </div>
             <Button variant="secondary" onClick={live.reload} ariaLabel="Atualizar" disabled={live.refreshing}><RefreshCw size={15} className={live.refreshing ? 'animate-spin' : ''} /></Button>
@@ -87,7 +87,7 @@ export function LiveCenterPage() {
             </select>
           </div>
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-            {([{id:'live',l:`LIVE (${totalLive})`},{id:'upcoming',l:`Próximos (${upcoming})`},{id:'finished',l:`Finalizados (${finished})`},{id:'all',l:'Todos'}] as const).map((t) => (
+            {([{id:'live',l:`Em direto (${totalLive})`},{id:'upcoming',l:`Próximos (${upcoming})`},{id:'finished',l:`Finalizados (${finished})`},{id:'all',l:'Todos'}] as const).map((t) => (
               <button key={t.id} type="button" onClick={() => setView(t.id)} className={`shrink-0 rounded-xl px-3.5 py-2.5 text-xs font-bold border transition min-h-[42px] ${view === t.id ? 'bg-[#C8FF00]/12 text-[#eaff7a] border-[#C8FF00]/25' : 'border-white/8 text-[#8A97A6] hover:text-white bg-white/[0.02]'}`}>{t.l}</button>
             ))}
           </div>
@@ -104,7 +104,7 @@ export function LiveCenterPage() {
       {live.loading && live.matches.length === 0 ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-40 rounded-2xl border border-white/8 bg-white/[0.03] animate-pulse" />)}</div>
       ) : filtered.length === 0 ? (
-        <Card className="p-8"><EmptyState title={view === 'live' ? 'Sem jogos em direto neste momento' : 'Sem jogos para este filtro'} description={view === 'live' ? 'Quando houver jogos LIVE nas ligas ESPN suportadas, aparecem aqui automaticamente.' : 'Ajusta liga, estado ou pesquisa.'} action={<Button size="sm" variant="secondary" onClick={live.reload}>Atualizar</Button>} /></Card>
+        <Card className="p-8"><EmptyState title={view === 'live' ? 'Sem jogos em direto neste momento' : 'Sem jogos para este filtro'} description={view === 'live' ? 'Quando houver jogos em direto nas ligas ESPN suportadas, aparecem aqui automaticamente.' : 'Ajusta liga, estado ou pesquisa.'} action={<Button size="sm" variant="secondary" onClick={live.reload}>Atualizar</Button>} /></Card>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((m) => (
@@ -116,14 +116,14 @@ export function LiveCenterPage() {
               status={m.status} statusDetail={m.statusDetail} clock={m.clock} dateLabel={fmtDate(m.date)}
               onOpen={() => openMatch(m)}
               watchMatch={{ id: m.id, home: m.home.name, away: m.away.name, league: m.leagueName, country: m.leagueCountry, kickoff: m.date }}
-              footer={m.status === 'in' ? <div className="mt-2 text-[10px] text-[#7dffca] inline-flex items-center gap-1"><Radio size={10} />{m.clock || 'AO VIVO'}{m.statusDetail ? ` · ${m.statusDetail}` : ''}</div> : undefined}
+              footer={m.status === 'in' ? <div className="mt-2 text-[10px] text-[#7dffca] inline-flex items-center gap-1"><Radio size={10} />{m.clock || 'EM DIRETO'}{m.statusDetail ? ` · ${m.statusDetail}` : ''}</div> : undefined}
             />
           ))}
         </div>
       )}
 
       <div className="rounded-xl border border-white/8 bg-white/[0.02] p-4 text-[11px] leading-relaxed text-[#7f8ea0]">
-        <strong className="text-slate-200">Cobertura:</strong> ligas ESPN suportadas no FutebolLab ({live.leagues.map(l => l.shortName).join(', ')}). Não é cobertura mundial completa; estados vêm da fonte.
+        <strong className="text-slate-200">Cobertura:</strong> ligas Ligas ESPN suportadas no FutebolLab ({live.leagues.map(l => l.shortName).join(', ')}). Não é cobertura mundial completa; estados vêm da fonte.
       </div>
     </div>
   );

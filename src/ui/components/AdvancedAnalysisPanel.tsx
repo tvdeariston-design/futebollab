@@ -59,8 +59,8 @@ function BarCompare({ label, left, right, leftLabel, rightLabel }: { label: stri
     <div>
       <div className="flex items-center justify-between text-[10px] mb-1"><span className="text-[#7dffca] font-semibold">{leftLabel ?? fmtPct(left)}</span><span className="text-[#708195]">{label}</span><span className="text-[#8beaff] font-semibold">{rightLabel ?? fmtPct(right)}</span></div>
       <div className="flex h-1.5 overflow-hidden rounded-full bg-white/8">
-        <div className="bg-[#00ff9d]" style={{ width: `${(l/total)*100}%` }} />
-        <div className="bg-[#00d4ff]" style={{ width: `${(r/total)*100}%` }} />
+        <div className="bg-[#00ff9d] stat-bar-fill" style={{ width: `${(l/total)*100}%` }} />
+        <div className="bg-[#00d4ff] stat-bar-fill" style={{ width: `${(r/total)*100}%` }} />
       </div>
     </div>
   );

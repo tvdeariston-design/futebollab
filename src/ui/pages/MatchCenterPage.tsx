@@ -109,7 +109,7 @@ export function MatchCenterPage({ matchId, leagueCode, onBack }: { matchId: stri
             <div className="rounded-2xl border border-white/10 bg-black/35 px-4 sm:px-8 py-4 text-center min-w-[96px]">
               <div className="text-[10px] uppercase tracking-[0.2em] text-[#708195] mb-2">{match.status==='pre'?'vs':'Resultado'}</div>
               <div className="text-4xl sm:text-5xl font-black tabular-nums text-white">{match.homeScore ?? '–'}<span className="text-[#C8FF00] mx-1.5">:</span>{match.awayScore ?? '–'}</div>
-              <div className="mt-2 text-[11px] text-[#9aa8b7]">{match.status==='in' ? (match.clock || 'AO VIVO') : (match.statusDetail || (match.status==='post'?'Final':'Agendado'))}</div>
+              <div className="mt-2 text-[11px] text-[#9aa8b7]">{match.status==='in' ? (match.clock || 'EM DIRETO') : (match.statusDetail || (match.status==='post'?'Final':'Agendado'))}</div>
             </div>
             <div className="flex flex-col items-center gap-2 text-center min-w-0">
               <div className="rounded-2xl border border-white/10 bg-black/25 p-3">{crest(match.away.logo, match.away.name)}</div>
@@ -171,7 +171,7 @@ export function MatchCenterPage({ matchId, leagueCode, onBack }: { matchId: stri
                 ))}
               </div>
             ) : <p className="text-sm text-[#8A97A6]">Probabilidades indisponíveis para este jogo (dados insuficientes ou jogo finalizado).</p>}
-            <p className="mt-3 text-[10px] text-[#708195]">Odds justas calculadas pelo modelo FutebolLab (não são odds de casa de apostas).</p>
+            <p className="mt-3 text-[10px] text-[#708195]">Odds justas estimadas pelo modelo FutebolLab (não são odds de casa de apostas).</p>
           </Card>
         </div>
       )}

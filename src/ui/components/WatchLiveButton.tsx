@@ -49,16 +49,16 @@ export function WatchLiveButton({ match, className = '' }: { match: WatchMatch; 
         aria-label={`Ver ${match.home} vs ${match.away} em direto`}
       >
         <Tv size={12} />
-        <span>{loading ? 'A procurar...' : 'VER EM LIVE'}</span>
+        <span>{loading ? 'A procurar...' : 'VER EM DIRETO'}</span>
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="Ver em live"
+        <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="Ver em direto"
           onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
           <div className="w-full max-w-lg rounded-t-3xl sm:rounded-2xl border border-white/10 bg-[#0f151d] p-5 shadow-2xl animate-rise-in">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="text-[10px] uppercase tracking-[0.2em] text-[#00d4ff]">VER EM LIVE</div>
+                <div className="text-[10px] uppercase tracking-[0.2em] text-[#00d4ff]">VER EM DIRETO</div>
                 <h3 className="mt-1 text-lg font-black text-white">{match.home} <span className="text-[#6f7f91]">vs</span> {match.away}</h3>
                 <p className="mt-1 text-xs text-[#8A97A6]">{match.league || 'Jogo'}{match.country ? ` · ${match.country}` : ''}</p>
               </div>

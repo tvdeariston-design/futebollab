@@ -73,7 +73,7 @@ export function App() {
             </span>
             <span>
               <span className="block text-lg font-black tracking-tight text-white">FUTEBOLLAB</span>
-              <span className="text-[10px] uppercase tracking-[0.24em] text-[#7f8ea0]">Sports Intelligence</span>
+              <span className="text-[10px] uppercase tracking-[0.24em] text-[#7f8ea0]">Inteligência desportiva</span>
             </span>
           </button>
 
@@ -118,11 +118,11 @@ export function App() {
               <div className="flex-1 max-w-xl">
                 <form onSubmit={(e)=>{ e.preventDefault(); if (globalSearch.trim()) { navigateTo('/jogos'); setRoute('/jogos'); window.location.hash = `/jogos?q=${encodeURIComponent(globalSearch.trim())}`; setGlobalSearch(''); } }} className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/25 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] focus-within:border-[#C8FF00]/35">
                   <Search size={15} className="text-[#8A97A6] shrink-0" />
-                  <input value={globalSearch} onChange={(e)=>setGlobalSearch(e.target.value)} placeholder="Pesquisar jogos, equipas..." className="w-full bg-transparent text-sm text-white placeholder:text-[#6f7f91] outline-none" />
+                  <input value={globalSearch} onChange={(e)=>setGlobalSearch(e.target.value)} placeholder="Pesquisar jogos ou equipas..." className="w-full bg-transparent text-sm text-white placeholder:text-[#6f7f91] outline-none" />
                 </form>
               </div>
               <div className="ml-auto flex items-center gap-2">
-                <span className="hidden md:inline-flex items-center gap-2 rounded-full border border-[#00ff9d]/20 bg-[#00ff9d]/8 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8fffd0]"><span className="h-1.5 w-1.5 rounded-full bg-[#00ff9d] animate-pulse-live" />LIVE</span>
+                <span className="hidden md:inline-flex items-center gap-2 rounded-full border border-[#00ff9d]/20 bg-[#00ff9d]/8 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8fffd0]"><span className="h-1.5 w-1.5 rounded-full bg-[#00ff9d] animate-pulse-live" />EM DIRETO</span>
                 <button type="button" onClick={()=>setMenuOpen(v=>!v)} className="inline-flex lg:hidden items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] p-2.5 text-white" aria-label="Menu">
                   {menuOpen ? <X size={18} /> : <Menu size={18} />}
                 </button>
