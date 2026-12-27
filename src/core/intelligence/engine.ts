@@ -121,21 +121,51 @@ export interface ValueSignal {
   marketId: string; label: string; modelProb: number; fairOdd: number;
   marketOdd: number; impliedProb: number; edgePct: number; evPct: number; verdict: 'possível valor' | 'sem valor claro' | 'incerto';
   reason: string;
+  assumptions: string[];
 }
 export function evaluateValue(modelProb: number, marketOdd: number, confidence: number, sample: number): ValueSignal | null {
   if (!(marketOdd > 1) || !(modelProb > 0 && modelProb < 1)) return null;
   const impliedProb = 1 / marketOdd;
   const fairOdd = 1 / modelProb;
   const edgePct = (modelProb - impliedProb) * 100;
-  const evPct = (modelProb * marketOdd - 1) * 100;
+  const evPct = (modelProb * marketOdd - 1) * 100; // EV = p*odd - 1 (aposta de 1 unidade)
+  const margin = 0.03 + (confidence < 60 ? 0.03 : 0) + (sample < 15 ? 0.03 : 0); // margem de segurança probabilística
   let verdict: ValueSignal['verdict'] = 'sem valor claro';
   if (confidence < 45 || sample < 8) verdict = 'incerto';
-  else if (edgePct >= 5 && evPct >= 5) verdict = 'possível valor';
-  else if (edgePct <= -3) verdict = 'sem valor claro';
+  else if ((modelProb - margin) > impliedProb && evPct >= 3) verdict = 'possível valor';
+  else if (edgePct <= -2) verdict = 'sem valor claro';
+  const assumptions = [
+    `EV teórico (1 unidade): p×odd−1 = ${(modelProb*marketOdd).toFixed(3)}−1 = ${evPct.toFixed(2)}%.`,
+    `Prob. implícita da odd: ${(impliedProb*100).toFixed(2)}% | odd justa modelo: ${fairOdd.toFixed(2)}.`,
+    `Margem de segurança aplicada: ${(margin*100).toFixed(1)} p.p. (ajustada por confiança/amostra).`,
+    'Não considera limites de mercado, suspensão, erro de modelo, nem garante lucro.',
+  ];
   const reason = verdict === 'possível valor'
-    ? `Diferença estatística relevante (edge ${edgePct.toFixed(1)} p.p.), mas depende da qualidade dos dados e do modelo.`
+    ? `Edge ${(edgePct).toFixed(1)} p.p. após leitura prudente; só faz sentido se a odd e os dados estiverem corretos.`
     : verdict === 'incerto'
       ? 'Amostra/confiança insuficiente para concluir valor.'
-      : 'Sem margem estatística clara face à odd informada.';
-  return { marketId:'', label:'', modelProb, fairOdd, marketOdd, impliedProb, edgePct, evPct, verdict, reason };
+      : 'Sem margem estatística clara após margem de segurança.';
+  return { marketId:'', label:'', modelProb, fairOdd, marketOdd, impliedProb, edgePct, evPct, verdict, reason, assumptions };
+}
+
+export type RiskLevel = 'baixo' | 'moderado' | 'elevado' | 'muito elevado';
+export function assessRisk(input: { confidence: number; sample: number; calibrationGapAbs?: number | null; marketVolatility?: number | null }): { level: RiskLevel; score: number; reasons: string[] } {
+  const reasons: string[] = [];
+  let score = 0; // higher = riskier
+  if (input.sample < 8) { score += 35; reasons.push('Amostra muito pequena.'); }
+  else if (input.sample < 15) { score += 20; reasons.push('Amostra limitada.'); }
+  else if (input.sample < 30) { score += 10; reasons.push('Amostra moderada.'); }
+  if (input.confidence < 40) { score += 25; reasons.push('Confiança do modelo baixa.'); }
+  else if (input.confidence < 60) { score += 12; reasons.push('Confiança moderada.'); }
+  if (input.calibrationGapAbs != null) {
+    if (input.calibrationGapAbs >= 0.10) { score += 20; reasons.push(`Erro de calibração elevado (${(input.calibrationGapAbs*100).toFixed(1)} p.p.).`); }
+    else if (input.calibrationGapAbs >= 0.05) { score += 10; reasons.push(`Erro de calibração moderado (${(input.calibrationGapAbs*100).toFixed(1)} p.p.).`); }
+  } else {
+    score += 8; reasons.push('Sem calibração histórica suficiente para este mercado.');
+  }
+  if (input.marketVolatility != null && input.marketVolatility >= 3) { score += 10; reasons.push('Variabilidade de golos elevada.'); }
+  score = Math.max(0, Math.min(100, score));
+  const level: RiskLevel = score >= 60 ? 'muito elevado' : score >= 40 ? 'elevado' : score >= 20 ? 'moderado' : 'baixo';
+  if (!reasons.length) reasons.push('Sem alertas fortes, mas risco nunca é nulo.');
+  return { level, score, reasons };
 }

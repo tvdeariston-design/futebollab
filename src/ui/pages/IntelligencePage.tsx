@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, Brain, Filter, Shield, TrendingUp } from 'lucide-react';
 import { useRealData } from '../../app/useRealData';
-import { buildMatchIntelligence, evaluateValue } from '../../core/intelligence/engine';
+import { assessRisk, buildMatchIntelligence, evaluateValue } from '../../core/intelligence/engine';
 import { Badge, Button, Card, EmptyState } from '../components/Primitives';
 
 function pct(v: number) { return `${(v*100).toFixed(1)}%`; }
@@ -14,6 +14,7 @@ export function IntelligencePage() {
   const [marketOdd, setMarketOdd] = useState('');
   const [selectedMarketProb, setSelectedMarketProb] = useState<number | null>(null);
   const [selectedLabel, setSelectedLabel] = useState('');
+  const [selectedId, setSelectedId] = useState('');
 
   const rows = useMemo(() => {
     const data = real.data;
@@ -27,8 +28,10 @@ export function IntelligencePage() {
 
   const insights = rows.flatMap(r => r.insights.map(i => ({...i, match: `${r.home} vs ${r.away}`, league:r.leagueName}))).slice(0, 12);
   const oddNum = Number(marketOdd);
+  const selected = rows.find(r => r.matchId === selectedId) ?? null;
+  const selectedSample = selected ? Math.max(...selected.dataUsed.map(x=>{const m=x.match(/: (\d+)/); return m?Number(m[1]):0;}),0) : 0;
   const value = selectedMarketProb != null && Number.isFinite(oddNum) && oddNum > 1
-    ? evaluateValue(selectedMarketProb, oddNum, rows[0]?.confidence ?? 50, 10)
+    ? evaluateValue(selectedMarketProb, oddNum, selected?.confidence ?? 50, selectedSample || 10)
     : null;
 
   return (
@@ -75,7 +78,7 @@ export function IntelligencePage() {
           {real.loading ? <div className="text-sm text-[#8A97A6]">A carregar dados reais...</div> : rows.length === 0 ? <EmptyState title="Sem jogos para analisar" description="Não há jogos com os filtros atuais ou faltam dados." /> : (
             <div className="space-y-3">
               {rows.slice(0,12).map(r => (
-                <button key={r.matchId} type="button" onClick={()=>{ setSelectedMarketProb(r.topMarket?.probability ?? null); setSelectedLabel(`${r.home} vs ${r.away} — ${r.topMarket?.label ?? ''}`); }} className="w-full text-left rounded-2xl border border-white/8 bg-white/[0.02] p-4 hover:border-[#C8FF00]/20 transition">
+                <button key={r.matchId} type="button" onClick={()=>{ setSelectedId(r.matchId); setSelectedMarketProb(r.topMarket?.probability ?? null); setSelectedLabel(`${r.home} vs ${r.away} — ${r.topMarket?.label ?? ''}`); }} className="w-full text-left rounded-2xl border border-white/8 bg-white/[0.02] p-4 hover:border-[#C8FF00]/20 transition">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="text-[10px] uppercase tracking-wider text-[#708195]">{r.leagueName}</div>
@@ -121,7 +124,11 @@ export function IntelligencePage() {
             <label className="text-xs text-[#8A97A6]">Odd real (manual)
               <input value={marketOdd} onChange={(e)=>setMarketOdd(e.target.value)} inputMode="decimal" placeholder="ex.: 1.95" className="mt-1 w-full rounded-xl border border-white/10 bg-[#0b1118]/80 px-3 py-2.5 text-sm text-white" />
             </label>
-            {value && (
+            {value && (() => {
+              const sel = rows.find(r=>r.matchId===selectedId);
+              const sampleN = sel?.dataUsed?.map((x:string)=>{const m=x.match(/: (\d+)/); return m?Number(m[1]):0;}) ?? [0];
+              const risk = assessRisk({ confidence: sel?.confidence ?? 0, sample: Math.max(...sampleN,0), calibrationGapAbs: null, marketVolatility: null });
+              return (
               <div className="mt-3 rounded-xl border border-white/8 bg-black/20 p-3 text-[11px]">
                 <div className="flex items-center justify-between"><span className="text-[#8A97A6]">Prob. modelo</span><strong className="text-white">{pct(value.modelProb)}</strong></div>
                 <div className="flex items-center justify-between mt-1"><span className="text-[#8A97A6]">Odd justa</span><strong className="text-white">{value.fairOdd.toFixed(2)}</strong></div>
@@ -129,9 +136,12 @@ export function IntelligencePage() {
                 <div className="flex items-center justify-between mt-1"><span className="text-[#8A97A6]">Edge</span><strong className={value.edgePct>0?'text-[#7dffca]':'text-[#ffb4b4]'}>{value.edgePct.toFixed(2)} p.p.</strong></div>
                 <div className="flex items-center justify-between mt-1"><span className="text-[#8A97A6]">EV teórico</span><strong className={value.evPct>0?'text-[#7dffca]':'text-[#ffb4b4]'}>{value.evPct.toFixed(2)}%</strong></div>
                 <div className={`mt-2 rounded-lg px-2.5 py-2 ${value.verdict==='possível valor'?'bg-[#00ff9d]/10 text-[#7dffca]':value.verdict==='incerto'?'bg-amber-400/10 text-amber-200':'bg-white/5 text-[#c8d3df]'}`}>{value.verdict.toUpperCase()} — {value.reason}</div>
+                <div className="mt-2 text-[10px] text-[#9aa8b7]">Risco: <strong className="text-white">{risk.level}</strong> ({risk.score}/100)</div>
+                <ul className="mt-1 space-y-0.5 text-[10px] text-[#708195]">{value.assumptions.slice(0,3).map((a,i)=><li key={i}>• {a}</li>)}</ul>
+                <ul className="mt-1 space-y-0.5 text-[10px] text-[#708195]">{risk.reasons.slice(0,2).map((a,i)=><li key={`r${i}`}>• {a}</li>)}</ul>
                 <p className="mt-2 text-[10px] text-[#708195]">Não é recomendação de aposta nem garantia de lucro. Depende da qualidade do modelo e da amostra.</p>
               </div>
-            )}
+            ); })()}
           </Card>
         </div>
       </div>

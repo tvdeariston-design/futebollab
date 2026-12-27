@@ -17,6 +17,31 @@ function mk(id:string,date:string,home:string,away:string,hs:number,as:number): 
 }
 
 describe('walk-forward backtest', () => {
+  it('does not leak future results into earlier predictions', () => {
+    const base: RealMatch[] = [];
+    const teams = ['1','2','3','4'];
+    let day = 1;
+    for (let round=0; round<6; round++) {
+      for (let i=0;i<teams.length;i++) for (let j=0;j<teams.length;j++) {
+        if (i===j) continue;
+        base.push(mk(`m-${round}-${i}-${j}`, `2025-01-${String(day).padStart(2,'0')}T12:00:00Z`, teams[i]!, teams[j]!, 1, 0));
+        day = day>=28?1:day+1;
+      }
+    }
+    const resA = runWalkForwardBacktest(base, null, { minHistory: 10, useCurrentStandings: false });
+    const mutated = base.map(m => ({...m}));
+    // mutate future matches (last 20) to opposite scores
+    for (let k=mutated.length-20;k<mutated.length;k++) { const m=mutated[k]!; mutated[k] = {...m, homeScore: 0, awayScore: 5}; }
+    const resB = runWalkForwardBacktest(mutated, null, { minHistory: 10, useCurrentStandings: false });
+    // first rows should be identical because they only use past
+    const n = Math.min(10, resA.rows.length, resB.rows.length);
+    expect(n).toBeGreaterThan(0);
+    for (let i=0;i<n;i++) {
+      expect(resB.rows[i]?.pHome).toBeCloseTo(resA.rows[i]!.pHome, 10);
+      expect(resB.rows[i]?.pOver25).toBeCloseTo(resA.rows[i]!.pOver25 as number, 10);
+    }
+  });
+
   it('uses only past matches and returns metrics', () => {
     const matches: RealMatch[] = [];
     const teams = ['1','2','3','4'];
@@ -28,12 +53,18 @@ describe('walk-forward backtest', () => {
         day = day>=28?1:day+1;
       }
     }
-    const res = runWalkForwardBacktest(matches, standings, { minHistory: 10 });
+    const res = runWalkForwardBacktest(matches, standings, { minHistory: 10, useCurrentStandings: false });
     expect(res.sample).toBeGreaterThan(0);
     expect(res.brier1x2).not.toBeNull();
     expect(res.baselineBrier1x2).not.toBeNull();
     expect(res.logLoss1x2).not.toBeNull();
     expect(res.accuracy1x2).not.toBeNull();
     expect(res.rows.every(r => r.date >= '2025-01-01')).toBe(true);
+    expect(res.config.usedCurrentStandings).toBe(false);
+    expect(res.markets.length).toBeGreaterThan(5);
+    const over25 = res.markets.find(m=>m.market==='OU_2.5_OVER');
+    expect(over25).toBeTruthy();
+    expect(over25?.sample).toBe(res.sample);
+    expect(over25?.bins.length).toBe(10);
   });
 });

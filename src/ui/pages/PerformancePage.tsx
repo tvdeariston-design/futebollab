@@ -3,7 +3,33 @@ import { binaryBrierScore, logLossSimples } from '../../core/slip/model';
 import { useRealData } from '../../app/useRealData';
 import { useSlip } from '../../app/useSlip';
 import { runWalkForwardBacktest } from '../../core/intelligence/backtest';
+import type { MarketMetric } from '../../core/intelligence/backtest';
 import { useMemo } from 'react';
+
+function BinTable({ market }: { market?: MarketMetric }) {
+  if (!market) return <div className="text-xs text-[#8A97A6]">Sem dados.</div>;
+  const rows = market.bins.filter(b => b.count > 0);
+  if (rows.length === 0) return <div className="text-xs text-[#8A97A6]">Sem bins com amostra.</div>;
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-[11px]">
+        <thead><tr className="border-b border-white/10 text-[#708195]"><th className="py-1.5 pr-2">Intervalo</th><th className="py-1.5 pr-2">n</th><th className="py-1.5 pr-2">Prev.</th><th className="py-1.5 pr-2">Obs.</th><th className="py-1.5">Gap</th></tr></thead>
+        <tbody>
+          {rows.map(b => (
+            <tr key={b.bin} className="border-b border-white/5 text-[#dbe5f2]">
+              <td className="py-1.5 pr-2">{b.bin}</td>
+              <td className="py-1.5 pr-2">{b.count}</td>
+              <td className="py-1.5 pr-2">{b.avgPredicted!=null?`${(b.avgPredicted*100).toFixed(1)}%`:'—'}</td>
+              <td className="py-1.5 pr-2">{b.observedRate!=null?`${(b.observedRate*100).toFixed(1)}%`:'—'}</td>
+              <td className={`py-1.5 ${b.gap!=null && Math.abs(b.gap)>=0.1 ? 'text-amber-300' : 'text-[#8A97A6]'}`}>{b.gap!=null?`${b.gap>0?'+':''}${(b.gap*100).toFixed(1)} p.p.`:'—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {market.insufficient && <div className="mt-2 text-[10px] text-amber-300">Amostra pequena (&lt;30): bins instáveis.</div>}
+    </div>
+  );
+}
 
 export function PerformancePage() {
   const { data } = useRealData('eng.1');
@@ -17,8 +43,20 @@ export function PerformancePage() {
 
   const backtest = useMemo(() => {
     if (!data?.matches?.length) return null;
-    return runWalkForwardBacktest(data.matches, data.standings, { minHistory: 12 });
+    return runWalkForwardBacktest(data.matches, data.standings, { minHistory: 12, useCurrentStandings: false });
   }, [data]);
+  const backtestEvolution = useMemo(() => {
+    if (!backtest || backtest.rows.length < 20) return null;
+    const mid = Math.floor(backtest.rows.length / 2);
+    const a = backtest.rows.slice(0, mid);
+    const b = backtest.rows.slice(mid);
+    const calc = (rows: typeof backtest.rows) => {
+      const brier = rows.length ? rows.reduce((acc,r)=>{const oH=r.actual==='H'?1:0,oD=r.actual==='D'?1:0,oA=r.actual==='A'?1:0; return acc + (r.pHome-oH)**2 + (r.pDraw-oD)**2 + (r.pAway-oA)**2;},0)/rows.length : null;
+      const log = rows.length ? rows.reduce((acc,r)=>{const p=r.actual==='H'?r.pHome:r.actual==='D'?r.pDraw:r.pAway; const pp=Math.max(0.0001,Math.min(0.9999,p)); return acc - Math.log(pp);},0)/rows.length : null;
+      return { n: rows.length, brier, log, start: rows[0]?.date, end: rows[rows.length-1]?.date };
+    };
+    return { first: calc(a), second: calc(b) };
+  }, [backtest]);
 
   const accuracy = total > 0 ? (hitCount / total) * 100 : null;
 
@@ -75,24 +113,78 @@ export function PerformancePage() {
           <div className="flex items-center justify-between gap-3 mb-4">
             <div>
               <h3 className="text-base font-bold text-white">Backtest walk-forward (sem fuga de dados)</h3>
-              <p className="text-xs text-[#8A97A6] mt-1">Cada jogo é avaliado usando apenas jogos anteriores da amostra. Baseline: 1/3 para 1X2.</p>
+              <p className="text-xs text-[#8A97A6] mt-1">Cada jogo é avaliado usando apenas jogos anteriores da janela. Classificação atual não usada no backtest por defeito.</p>
             </div>
-            <Badge tone={backtest.sample >= 20 ? 'neon' : 'amber'}>n={backtest.sample}</Badge>
+            <Badge tone={backtest.sample >= 30 ? 'neon' : 'amber'}>n={backtest.sample}</Badge>
           </div>
           {backtest.sample === 0 ? (
             <div className="rounded-xl border border-dashed border-white/10 p-6 text-sm text-[#8A97A6]">Amostra insuficiente para backtest nesta janela de dados.</div>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Brier 1X2 (modelo)</div><div className="mt-1 text-lg font-black text-white">{backtest.brier1x2?.toFixed(4) ?? '—'}</div></div>
-              <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Brier 1X2 (baseline 1/3)</div><div className="mt-1 text-lg font-black text-white">{backtest.baselineBrier1x2?.toFixed(4) ?? '—'}</div></div>
-              <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Log Loss 1X2</div><div className="mt-1 text-lg font-black text-white">{backtest.logLoss1x2?.toFixed(4) ?? '—'}</div></div>
-              <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Acerto 1X2</div><div className="mt-1 text-lg font-black text-[#7dffca]">{backtest.accuracy1x2 != null ? `${(backtest.accuracy1x2*100).toFixed(1)}%` : '—'}</div></div>
-              <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Brier Over 2.5</div><div className="mt-1 text-lg font-black text-white">{backtest.brierOver25?.toFixed(4) ?? '—'}</div></div>
-              <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Brier BTTS</div><div className="mt-1 text-lg font-black text-white">{backtest.brierBtts?.toFixed(4) ?? '—'}</div></div>
-              <div className="rounded-xl border border-white/8 bg-black/20 p-3 sm:col-span-2"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Período</div><div className="mt-1 text-sm font-semibold text-white">{backtest.periodStart ? new Date(backtest.periodStart).toLocaleDateString('pt-PT') : '—'} → {backtest.periodEnd ? new Date(backtest.periodEnd).toLocaleDateString('pt-PT') : '—'}</div></div>
-            </div>
+            <>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Brier 1X2 (modelo)</div><div className="mt-1 text-lg font-black text-white">{backtest.brier1x2?.toFixed(4) ?? '—'}</div></div>
+                <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Brier 1X2 (baseline 1/3)</div><div className="mt-1 text-lg font-black text-white">{backtest.baselineBrier1x2?.toFixed(4) ?? '—'}</div></div>
+                <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Log Loss 1X2</div><div className="mt-1 text-lg font-black text-white">{backtest.logLoss1x2?.toFixed(4) ?? '—'}</div></div>
+                <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Acerto 1X2</div><div className="mt-1 text-lg font-black text-[#7dffca]">{backtest.accuracy1x2 != null ? `${(backtest.accuracy1x2*100).toFixed(1)}%` : '—'}</div></div>
+              </div>
+
+              <div className="mt-5">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <h4 className="text-sm font-bold text-white">Calibração por mercado (janela real)</h4>
+                  <span className="text-[10px] text-[#708195]">baseline = taxa base observada</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[760px] text-left text-xs">
+                    <thead><tr className="border-b border-white/10 text-[#708195]"><th className="py-2 pr-2">Mercado</th><th className="py-2 pr-2">n</th><th className="py-2 pr-2">Prev. média</th><th className="py-2 pr-2">Observado</th><th className="py-2 pr-2">Brier</th><th className="py-2 pr-2">LogLoss</th><th className="py-2 pr-2">Baseline Brier</th><th className="py-2 pr-2">Erro calib.</th><th className="py-2">Nota</th></tr></thead>
+                    <tbody>
+                      {backtest.markets.map(m => (
+                        <tr key={m.market} className="border-b border-white/5 text-[#dbe5f2]">
+                          <td className="py-2 pr-2 font-medium text-white">{m.label}</td>
+                          <td className="py-2 pr-2">{m.sample}</td>
+                          <td className="py-2 pr-2">{m.avgPredicted!=null?`${(m.avgPredicted*100).toFixed(1)}%`:'—'}</td>
+                          <td className="py-2 pr-2">{m.observedRate!=null?`${(m.observedRate*100).toFixed(1)}%`:'—'}</td>
+                          <td className="py-2 pr-2">{m.brier?.toFixed(4) ?? '—'}</td>
+                          <td className="py-2 pr-2">{m.logLoss?.toFixed(4) ?? '—'}</td>
+                          <td className="py-2 pr-2">{m.baselineBrier?.toFixed(4) ?? '—'}</td>
+                          <td className="py-2 pr-2">{m.calibrationError!=null?`${(m.calibrationError*100).toFixed(1)} p.p.`:'—'}</td>
+                          <td className="py-2">{m.insufficient ? <span className="text-amber-300">amostra pequena</span> : (m.skillVsBaseline!=null && m.skillVsBaseline>0 ? <span className="text-[#7dffca]">acima do baseline</span> : <span className="text-[#8A97A6]">sem ganho claro</span>)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="mt-5 grid gap-4 lg:grid-cols-2">
+                <div>
+                  <h4 className="mb-2 text-sm font-bold text-white">Calibração por bins (Over 2.5)</h4>
+                  <BinTable market={backtest.markets.find(m=>m.market==='OU_2.5_OVER')} />
+                </div>
+                <div>
+                  <h4 className="mb-2 text-sm font-bold text-white">Calibração por bins (Vitória casa)</h4>
+                  <BinTable market={backtest.markets.find(m=>m.market==='HOME_WIN')} />
+                </div>
+              </div>
+
+              {backtestEvolution && (
+                <div className="mt-4 rounded-xl border border-white/8 bg-black/20 p-3">
+                  <div className="text-[10px] uppercase tracking-wider text-[#708195] mb-2">Evolução (1.ª vs 2.ª metade da janela)</div>
+                  <div className="grid gap-2 sm:grid-cols-2 text-[11px] text-[#c8d3df]">
+                    <div className="rounded-lg border border-white/8 p-2.5"><div className="text-[#708195]">1.ª metade (n={backtestEvolution.first.n})</div><div>Brier 1X2: {backtestEvolution.first.brier?.toFixed(4) ?? '—'}</div><div>LogLoss: {backtestEvolution.first.log?.toFixed(4) ?? '—'}</div></div>
+                    <div className="rounded-lg border border-white/8 p-2.5"><div className="text-[#708195]">2.ª metade (n={backtestEvolution.second.n})</div><div>Brier 1X2: {backtestEvolution.second.brier?.toFixed(4) ?? '—'}</div><div>LogLoss: {backtestEvolution.second.log?.toFixed(4) ?? '—'}</div></div>
+                  </div>
+                  <p className="mt-2 text-[10px] text-[#708195]">Comparação simples dentro da mesma janela carregada; não substitui validação externa.</p>
+                </div>
+              )}
+
+              <div className="mt-4 rounded-xl border border-white/8 bg-black/20 p-3">
+                <div className="text-[10px] uppercase tracking-wider text-[#708195] mb-2">Limitações / auditoria</div>
+                <ul className="space-y-1 text-[11px] text-[#9aa8b7]">
+                  {backtest.limitations.map((l,i)=><li key={i}>• {l}</li>)}
+                </ul>
+              </div>
+            </>
           )}
-          <p className="mt-3 text-[10px] text-[#708195]">Backtest calculado na janela de jogos reais carregada (ESPN). Amostra pode ser limitada; não prova lucro futuro.</p>
         </Card>
       )}
 
