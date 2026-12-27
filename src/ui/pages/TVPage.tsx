@@ -183,7 +183,7 @@ export function TVPage() {
         <div className="pointer-events-none absolute right-0 top-0 h-64 w-64 rounded-full bg-[#00d4ff]/10 blur-3xl" />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#00d4ff]">Cinematic Broadcast</div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#00d4ff]">Transmissão desportiva</div>
             <h1 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-5xl">FUTEBOLLAB <span className="bg-[linear-gradient(90deg,#00ff9d,#00d4ff)] bg-clip-text text-transparent">TV</span></h1>
             <p className="mt-2 max-w-2xl text-sm text-[#8A97A6]">Canais de futebol de Portugal e Brasil, prontos a abrir. Sem configuração manual de playlist.</p>
           </div>
@@ -199,12 +199,12 @@ export function TVPage() {
       <div className="grid gap-6 xl:grid-cols-[1.65fr_0.95fr]">
         <div className="cinema-panel rounded-[28px] overflow-hidden">
           <div className="flex items-center justify-between border-b border-white/8 px-5 py-4">
-            <div className="flex items-center gap-2"><Tv size={16} className="text-[#00ff9d]" /><span className="font-bold text-white">Broadcast Player</span></div>
+            <div className="flex items-center gap-2"><Tv size={16} className="text-[#00ff9d]" /><span className="font-bold text-white">Leitor de transmissão</span></div>
             <div className="flex items-center gap-2">
-              {current && playerStatus === 'playing' ? <Badge tone="neon"><span className="h-1.5 w-1.5 rounded-full bg-[#00ff9d] animate-pulse-live" />ON AIR</Badge>
+              {current && playerStatus === 'playing' ? <Badge tone="neon"><span className="h-1.5 w-1.5 rounded-full bg-[#00ff9d] animate-pulse-live" />EM DIRETO</Badge>
                 : current && playerStatus === 'loading' ? <Badge tone="amber">A carregar</Badge>
                 : current && playerStatus === 'error' ? <Badge tone="red">Erro</Badge>
-                : <Badge tone="neutral">Standby</Badge>}
+                : <Badge tone="neutral">Em espera</Badge>}
             </div>
           </div>
           <div className="p-4 sm:p-5">
@@ -237,7 +237,7 @@ export function TVPage() {
               </div>
             )}
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <Button variant="secondary" size="sm" onClick={toggleFullscreen} disabled={!current}><Maximize2 size={14} />Fullscreen</Button>
+              <Button variant="secondary" size="sm" onClick={toggleFullscreen} disabled={!current}><Maximize2 size={14} />Ecrã inteiro</Button>
               <Button variant="ghost" size="sm" onClick={() => { destroyPlayer(); setCurrent(null); setPlayerStatus('idle'); setPlayerError(null); }} disabled={!current}><X size={14} />Parar</Button>
               {current && <span className="ml-auto text-xs text-[#8A97A6] self-center truncate max-w-full">{current.name}</span>}
             </div>
@@ -265,7 +265,7 @@ export function TVPage() {
       <Card className="p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00ff9d]">Channel Grid</div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#00ff9d]">Grelha de canais</div>
             <h2 className="mt-1 text-2xl font-black text-white">Canais de futebol</h2>
             <p className="mt-1 text-sm text-[#8A97A6]">Portugal e Brasil. Pesquisa, filtros e favoritos locais.</p>
           </div>

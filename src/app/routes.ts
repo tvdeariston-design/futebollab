@@ -19,7 +19,7 @@ export interface RouteDefinition {
 export const routes: readonly RouteDefinition[] = [
   { path: '/', label: 'Início', shortLabel: 'Início', nav: 'primary' },
   { path: '/jogos', label: 'Jogos', shortLabel: 'Jogos', nav: 'primary' },
-  { path: '/live', label: 'LIVE', shortLabel: 'LIVE', nav: 'primary' },
+  { path: '/live', label: 'Em direto', shortLabel: 'Em direto', nav: 'primary' },
   { path: '/analise', label: 'Análise', shortLabel: 'Análise', nav: 'primary' },
   { path: '/tv', label: 'TV', shortLabel: 'TV', nav: 'primary' },
   { path: '/boletim', label: 'Boletim Virtual', shortLabel: 'Boletim', nav: 'secondary' },

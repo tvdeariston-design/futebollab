@@ -43,7 +43,7 @@ export function SlipPage({
           <div>
             <div className="flex items-center gap-2 text-[#00d4ff]">
               <ClipboardList size={18} />
-              <span className="text-[11px] font-bold uppercase tracking-[0.24em]">Slip Intelligence</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.24em]">Inteligência de boletim</span>
             </div>
             <h1 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-5xl">Boletim <span className="bg-[linear-gradient(90deg,#00ff9d,#00d4ff)] bg-clip-text text-transparent">Virtual</span></h1>
             <p className="mt-2 max-w-2xl text-sm text-[#8A97A6]">
@@ -166,7 +166,7 @@ export function SlipPage({
           <div className="rounded-xl border border-white/8 bg-black/20 p-3 flex items-center justify-between"><span>Odd teórica</span><strong className="text-white">{slip.joint.combinedOdd.toFixed(2)}</strong></div>
           <div className="rounded-xl border border-white/8 bg-black/20 p-3 flex items-center justify-between"><span>Boletins guardados</span><strong className="text-white">{slip.slips.length}</strong></div>
         </div>
-        <p className="mt-4 text-[11px] leading-relaxed text-[#708195]">Odds/probabilidades são estimativas do modelo. Boletim virtual: sem apostas reais.</p>
+        <p className="mt-4 text-[11px] leading-relaxed text-[#708195]">Probabilidades/odds justas são estimativas do modelo. Boletim virtual: sem apostas reais.</p>
       </Card>
       </div>
 
@@ -236,7 +236,7 @@ export function SlipPage({
                 </div>
               </div>
               <div className="rounded-xl border border-white/10 bg-black/25 p-3">
-                <div className="text-[10px] uppercase tracking-wider text-[#8A97A6]">Brier Score (binário)</div>
+                <div className="text-[10px] uppercase tracking-wider text-[#8A97A6]">Índice Brier (binário)</div>
                 <div className="mt-1 text-lg font-black text-white">{brier?.toFixed(3) ?? '—'}</div>
                 <div className="text-[10px] text-[#8A97A6]">Quanto menor, melhor</div>
               </div>

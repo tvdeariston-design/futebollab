@@ -48,7 +48,7 @@ export function SettingsPage({ controller }: { controller: AppController }) {
       <section className="cinema-panel rounded-[28px] p-6 sm:p-7">
         <div className="pointer-events-none absolute right-0 top-0 h-52 w-52 rounded-full bg-[#00d4ff]/10 blur-3xl" />
         <div className="relative">
-          <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#00d4ff]">System Control</div>
+          <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#00d4ff]">Controlo do sistema</div>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-white sm:text-4xl">Definições <span className="bg-[linear-gradient(90deg,#00ff9d,#00d4ff)] bg-clip-text text-transparent">& Integridade</span></h1>
           <p className="mt-2 max-w-2xl text-sm text-[#8A97A6]">Gestão local de dados, backup, integridade e estado dos módulos. Tudo permanece no teu dispositivo.</p>
         </div>
