@@ -5,6 +5,7 @@ import { RealAnalysisPage } from '../ui/pages/RealAnalysisPage';
 import { SlipPage } from '../ui/pages/SlipPage';
 import { SettingsPage } from '../ui/pages/SettingsPage';
 import { PerformancePage } from '../ui/pages/PerformancePage';
+import { IntelligencePage } from '../ui/pages/IntelligencePage';
 import { TVPage } from '../ui/pages/TVPage';
 import { MatchesHubPage } from '../ui/pages/MatchesHubPage';
 import { MatchCenterPage } from '../ui/pages/MatchCenterPage';
@@ -13,13 +14,14 @@ import { useAppData } from './useAppData';
 import { useRealData } from './useRealData';
 import { useSlip } from './useSlip';
 import { readRouteFromHash, navigateTo, primaryRoutes, routes, type RoutePath } from './routes';
-import { Activity, BarChart3, History, LayoutDashboard, Menu, Radio, Search, Settings2, Ticket, Tv, X } from 'lucide-react';
+import { Activity, BarChart3, Brain, History, LayoutDashboard, Menu, Radio, Search, Settings2, Ticket, Tv, X } from 'lucide-react';
 
 const ICONS: Record<RoutePath, any> = {
   '/': LayoutDashboard,
   '/jogos': Search,
   '/live': Radio,
   '/analise': Activity,
+  '/inteligencia': Brain,
   '/tv': Tv,
   '/boletim': Ticket,
   '/historico': History,
@@ -33,7 +35,7 @@ export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
 
-  const realEnabled = route === '/' || route === '/jogos' || route === '/live' || route === '/analise' || route === '/boletim';
+  const realEnabled = route === '/' || route === '/jogos' || route === '/live' || route === '/analise' || route === '/boletim' || route === '/inteligencia';
   const real = useRealData('eng.1', realEnabled);
   const slip = useSlip(realEnabled ? real.data : null);
 
@@ -159,6 +161,7 @@ export function App() {
                   {route === '/jogos' && <MatchesHubPage />}
                   {route === '/live' && <LiveCenterPage />}
                   {route === '/analise' && (selectedMatchId ? <MatchCenterPage matchId={selectedMatchId} leagueCode={new URLSearchParams((window.location.hash.split('?')[1]||'')).get('league') || undefined} onBack={() => go('/jogos')} /> : <RealAnalysisPage real={real} onAddSelection={slip.addSelection} slipCount={slip.draft.length} goToSlip={() => go('/boletim')} />)}
+                  {route === '/inteligencia' && <IntelligencePage />}
                   {route === '/boletim' && <SlipPage slip={slip} goToAnalysis={() => go('/analise')} />}
                   {route === '/historico' && <HistoricalPage controller={controller} />}
                   {route === '/desempenho' && <PerformancePage />}
@@ -172,14 +175,14 @@ export function App() {
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#080c12]/95 backdrop-blur-xl lg:hidden safe-bottom" aria-label="Navegação móvel">
-        <div className="mx-auto grid max-w-lg grid-cols-5 gap-1 px-2 py-2">
+        <div className="mx-auto grid max-w-lg grid-cols-6 gap-0.5 px-1.5 py-2">
           {primaryRoutes.map((item) => {
             const Icon = ICONS[item.path];
             const active = route === item.path || (item.path === '/jogos' && route === '/jogos');
             return (
-              <button key={item.path} type="button" onClick={() => go(item.path)} className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition ${active ? 'text-[#dfff5a] bg-[#C8FF00]/10' : 'text-[#7f8ea0]'}`}>
-                <Icon size={19} strokeWidth={active ? 2.2 : 1.8} />
-                <span className="whitespace-nowrap">{item.shortLabel}</span>
+              <button key={item.path} type="button" onClick={() => go(item.path)} className={`flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-[9px] font-semibold transition ${active ? 'text-[#dfff5a] bg-[#C8FF00]/10' : 'text-[#7f8ea0]'}`}>
+                <Icon size={18} strokeWidth={active ? 2.2 : 1.8} />
+                <span className="whitespace-nowrap leading-none">{item.shortLabel}</span>
               </button>
             );
           })}

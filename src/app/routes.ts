@@ -3,6 +3,7 @@ export type RoutePath =
   | '/jogos'
   | '/live'
   | '/analise'
+  | '/inteligencia'
   | '/tv'
   | '/boletim'
   | '/historico'
@@ -24,6 +25,7 @@ export const routes: readonly RouteDefinition[] = [
   { path: '/tv', label: 'TV', shortLabel: 'TV', nav: 'primary' },
   { path: '/boletim', label: 'Boletim Virtual', shortLabel: 'Boletim', nav: 'secondary' },
   { path: '/historico', label: 'Histórico', shortLabel: 'Histórico', nav: 'secondary' },
+  { path: '/inteligencia', label: 'Inteligência', shortLabel: 'Inteligência', nav: 'primary' },
   { path: '/desempenho', label: 'Desempenho', shortLabel: 'Desempenho', nav: 'secondary' },
   { path: '/definicoes', label: 'Definições', shortLabel: 'Definições', nav: 'secondary' },
 ];

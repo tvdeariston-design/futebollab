@@ -2,6 +2,8 @@ import { Badge, Card } from '../components/Primitives';
 import { binaryBrierScore, logLossSimples } from '../../core/slip/model';
 import { useRealData } from '../../app/useRealData';
 import { useSlip } from '../../app/useSlip';
+import { runWalkForwardBacktest } from '../../core/intelligence/backtest';
+import { useMemo } from 'react';
 
 export function PerformancePage() {
   const { data } = useRealData('eng.1');
@@ -12,6 +14,12 @@ export function PerformancePage() {
   const total = resolved.length;
   const brierScore = binaryBrierScore(resolved);
   const logLoss = logLossSimples(resolved);
+
+  const backtest = useMemo(() => {
+    if (!data?.matches?.length) return null;
+    return runWalkForwardBacktest(data.matches, data.standings, { minHistory: 12 });
+  }, [data]);
+
   const accuracy = total > 0 ? (hitCount / total) * 100 : null;
 
   const kpis = [
@@ -61,6 +69,32 @@ export function PerformancePage() {
           </Card>
         ))}
       </div>
+
+      {backtest && (
+        <Card className="p-5">
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 className="text-base font-bold text-white">Backtest walk-forward (sem fuga de dados)</h3>
+              <p className="text-xs text-[#8A97A6] mt-1">Cada jogo é avaliado usando apenas jogos anteriores da amostra. Baseline: 1/3 para 1X2.</p>
+            </div>
+            <Badge tone={backtest.sample >= 20 ? 'neon' : 'amber'}>n={backtest.sample}</Badge>
+          </div>
+          {backtest.sample === 0 ? (
+            <div className="rounded-xl border border-dashed border-white/10 p-6 text-sm text-[#8A97A6]">Amostra insuficiente para backtest nesta janela de dados.</div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Brier 1X2 (modelo)</div><div className="mt-1 text-lg font-black text-white">{backtest.brier1x2?.toFixed(4) ?? '—'}</div></div>
+              <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Brier 1X2 (baseline 1/3)</div><div className="mt-1 text-lg font-black text-white">{backtest.baselineBrier1x2?.toFixed(4) ?? '—'}</div></div>
+              <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Log Loss 1X2</div><div className="mt-1 text-lg font-black text-white">{backtest.logLoss1x2?.toFixed(4) ?? '—'}</div></div>
+              <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Acerto 1X2</div><div className="mt-1 text-lg font-black text-[#7dffca]">{backtest.accuracy1x2 != null ? `${(backtest.accuracy1x2*100).toFixed(1)}%` : '—'}</div></div>
+              <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Brier Over 2.5</div><div className="mt-1 text-lg font-black text-white">{backtest.brierOver25?.toFixed(4) ?? '—'}</div></div>
+              <div className="rounded-xl border border-white/8 bg-black/20 p-3"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Brier BTTS</div><div className="mt-1 text-lg font-black text-white">{backtest.brierBtts?.toFixed(4) ?? '—'}</div></div>
+              <div className="rounded-xl border border-white/8 bg-black/20 p-3 sm:col-span-2"><div className="text-[10px] uppercase tracking-wider text-[#708195]">Período</div><div className="mt-1 text-sm font-semibold text-white">{backtest.periodStart ? new Date(backtest.periodStart).toLocaleDateString('pt-PT') : '—'} → {backtest.periodEnd ? new Date(backtest.periodEnd).toLocaleDateString('pt-PT') : '—'}</div></div>
+            </div>
+          )}
+          <p className="mt-3 text-[10px] text-[#708195]">Backtest calculado na janela de jogos reais carregada (ESPN). Amostra pode ser limitada; não prova lucro futuro.</p>
+        </Card>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="p-5">
