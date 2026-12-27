@@ -29,7 +29,7 @@ export const MARKETS: readonly MarketDefinition[] = [
   { id: 'DC_1X', category: 'dupla', group: 'Dupla hipótese', label: 'Casa ou empate (1X)' },
   { id: 'DC_X2', category: 'dupla', group: 'Dupla hipótese', label: 'Empate ou visitante (X2)' },
   { id: 'DC_12', category: 'dupla', group: 'Dupla hipótese', label: 'Casa ou visitante (12)' },
-  ...(['1.5', '2.5', '3.5'] as const).flatMap((line): MarketDefinition[] => [
+  ...(['1.5', '2.5', '3.5', '4.5'] as const).flatMap((line): MarketDefinition[] => [
     { id: `OU_${line}_OVER` as MarketId, category: 'golos', group: `Mais/Menos ${line}`, label: `Mais de ${line} golos` },
     { id: `OU_${line}_UNDER` as MarketId, category: 'golos', group: `Mais/Menos ${line}`, label: `Menos de ${line} golos` },
   ]),
@@ -111,11 +111,12 @@ export function deriveTeamStrength(
   leagueAverageGoals: number,
   form?: string,
 ): TeamStrength {
-  if (!row || row.played <= 0 || leagueAverageGoals <= 0) {
+  const perTeamAvg = leagueAverageGoals / 2;
+  if (!row || row.played <= 0 || perTeamAvg <= 0) {
     return { attack: 1, defense: 1, formFactor: formFactor(form), played: 0, goalsFor: 0, goalsAgainst: 0, form };
   }
-  const attack = (row.goalsFor + SHRINK_MATCHES * leagueAverageGoals) / (row.played + SHRINK_MATCHES) / leagueAverageGoals;
-  const defense = (row.goalsAgainst + SHRINK_MATCHES * leagueAverageGoals) / (row.played + SHRINK_MATCHES) / leagueAverageGoals;
+  const attack = (row.goalsFor + SHRINK_MATCHES * perTeamAvg) / (row.played + SHRINK_MATCHES) / perTeamAvg;
+  const defense = (row.goalsAgainst + SHRINK_MATCHES * perTeamAvg) / (row.played + SHRINK_MATCHES) / perTeamAvg;
   return {
     attack,
     defense,
@@ -133,13 +134,14 @@ export function computeLambdas(
   leagueAverageGoals: number,
   homeAdvantage = DEFAULT_HOME_ADVANTAGE,
 ): { lambdaHome: number; lambdaAway: number } {
+  const perTeamAvg = leagueAverageGoals / 2;
   const lambdaHome = clamp(
-    leagueAverageGoals * home.attack * away.defense * homeAdvantage * home.formFactor,
+    perTeamAvg * home.attack * away.defense * homeAdvantage * home.formFactor,
     0.15,
     6,
   );
   const lambdaAway = clamp(
-    (leagueAverageGoals * away.attack * home.defense * home.formFactor) / homeAdvantage,
+    (perTeamAvg * away.attack * home.defense * home.formFactor) / homeAdvantage,
     0.15,
     6,
   );
@@ -176,6 +178,8 @@ export function marketMatchesScore(id: string, homeGoals: number, awayGoals: num
   if (id === 'OU_2.5_UNDER') return total < 2.5;
   if (id === 'OU_3.5_OVER') return total > 3.5;
   if (id === 'OU_3.5_UNDER') return total < 3.5;
+  if (id === 'OU_4.5_OVER') return total > 4.5;
+  if (id === 'OU_4.5_UNDER') return total < 4.5;
   if (id === 'BTTS_YES') return homeGoals > 0 && awayGoals > 0;
   if (id === 'BTTS_NO') return homeGoals === 0 || awayGoals === 0;
   if (id === 'EXACT_OTHER') return homeGoals > EXACT_MAX || awayGoals > EXACT_MAX;

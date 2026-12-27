@@ -20,25 +20,29 @@ describe('walk-forward backtest', () => {
   it('does not leak future results into earlier predictions', () => {
     const base: RealMatch[] = [];
     const teams = ['1','2','3','4'];
-    let day = 1;
-    for (let round=0; round<6; round++) {
+    let seq = 0;
+    for (let round=0; round<8; round++) {
       for (let i=0;i<teams.length;i++) for (let j=0;j<teams.length;j++) {
         if (i===j) continue;
-        base.push(mk(`m-${round}-${i}-${j}`, `2025-01-${String(day).padStart(2,'0')}T12:00:00Z`, teams[i]!, teams[j]!, 1, 0));
-        day = day>=28?1:day+1;
+        seq++;
+        const day = String(Math.floor((seq-1)/3)+1).padStart(2,'0');
+        const hour = String((seq%24)).padStart(2,'0');
+        base.push(mk(`m-${round}-${i}-${j}`, `2025-01-${day}T${hour}:00:00Z`, teams[i]!, teams[j]!, 1, 0));
       }
     }
     const resA = runWalkForwardBacktest(base, null, { minHistory: 10, useCurrentStandings: false });
     const mutated = base.map(m => ({...m}));
-    // mutate future matches (last 20) to opposite scores
-    for (let k=mutated.length-20;k<mutated.length;k++) { const m=mutated[k]!; mutated[k] = {...m, homeScore: 0, awayScore: 5}; }
+    // mutate only the final 10 matches; predictions for earlier evaluated matches must remain identical
+    for (let k=mutated.length-10;k<mutated.length;k++) { const m=mutated[k]!; mutated[k] = {...m, homeScore: 0, awayScore: 5}; }
     const resB = runWalkForwardBacktest(mutated, null, { minHistory: 10, useCurrentStandings: false });
-    // first rows should be identical because they only use past
-    const n = Math.min(10, resA.rows.length, resB.rows.length);
-    expect(n).toBeGreaterThan(0);
-    for (let i=0;i<n;i++) {
-      expect(resB.rows[i]?.pHome).toBeCloseTo(resA.rows[i]!.pHome, 10);
-      expect(resB.rows[i]?.pOver25).toBeCloseTo(resA.rows[i]!.pOver25 as number, 10);
+    const cutoff = mutated[mutated.length-10]!.date;
+    const a = resA.rows.filter(r => r.date < cutoff);
+    const b = resB.rows.filter(r => r.date < cutoff);
+    expect(a.length).toBeGreaterThan(10);
+    for (let i=0;i<Math.min(a.length,b.length);i++) {
+      expect(b[i]?.matchId).toBe(a[i]?.matchId);
+      expect(b[i]?.pHome).toBeCloseTo(a[i]!.pHome, 10);
+      expect(b[i]?.pOver25).toBeCloseTo(a[i]!.pOver25 as number, 10);
     }
   });
 

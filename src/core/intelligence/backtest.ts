@@ -94,9 +94,11 @@ function baselineBrier(rows: BacktestRow[]): number | null {
 
 function makeBins(preds: Array<{p:number; hit:boolean}>, binSize=0.1): CalibrationBin[] {
   const bins: CalibrationBin[] = [];
-  for (let lower=0; lower<1; lower+=binSize) {
-    const upper = lower + binSize;
-    const inBin = preds.filter(x => x.p >= lower && (upper >= 0.999 ? x.p <= 1 : x.p < upper));
+  const steps = Math.round(1/binSize);
+  for (let i=0; i<steps; i++) {
+    const lower = i*binSize;
+    const upper = (i+1)*binSize;
+    const inBin = preds.filter(x => x.p >= lower - 1e-9 && (i === steps-1 ? x.p <= 1 + 1e-9 : x.p < upper - 1e-9));
     const count = inBin.length;
     const avgPredicted = count ? inBin.reduce((a,b)=>a+b.p,0)/count : null;
     const observedRate = count ? inBin.filter(x=>x.hit).length/count : null;
